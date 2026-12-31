@@ -38,7 +38,7 @@ form .go{grid-column:span 6}
 #cnt{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:4px 10px;margin:0 0 8px;padding:0;list-style:none;font-size:13px}#cnt li{white-space:nowrap}
 #cnt b{font-size:20px;line-height:1.2;font-variant-numeric:tabular-nums}#cnt span{display:block}
 #tix,#sure{margin:0 0 8px;font-size:13px;line-height:1.45}#tix{color:var(--sub)}
-.tools{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;margin-bottom:10px}.tools button{font-size:14px;padding:4px 6px}
+.tools{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;margin-bottom:10px}.tools button{font-size:14px;padding:4px 6px}#cut{grid-column:span 2}
 #guide{font-size:14px;margin-bottom:10px}#guide summary{padding:8px 0}#guide dl{margin:4px 0;display:grid;grid-template-columns:auto minmax(0,1fr);gap:6px 10px}#guide dt{font-weight:700}#guide dd{margin:0}
 #bar{position:fixed;inset:auto 0 0 0;z-index:4;background:var(--bg);border-top:2px solid var(--ink);padding:8px 14px calc(6px + env(safe-area-inset-bottom,0px))}
 .nx{display:flex;gap:8px 12px;align-items:center}
@@ -76,13 +76,13 @@ main{padding-bottom:24px}}
 <label>にゃんこ<input id="k0" inputmode="numeric" placeholder="上限なし" autocomplete="off" aria-label="にゃんこチケット"></label>
 <label>福引<input id="k1" inputmode="numeric" placeholder="上限なし" autocomplete="off" aria-label="福引チケット"></label>
 <label>福引G<input id="k2" inputmode="numeric" placeholder="上限なし" autocomplete="off" aria-label="福引Gチケット"></label>
-<p>チケットは今の手持ち枚数です。「引いた」を押すと1枚ずつ減ります。にゃんこは、にゃんこ+と猫目の両方に使います。</p>
-<label class="w">優先順位<select id="pri" aria-describedby="pd"><option value="sum">標準（ビタンC＋トレレの合計）</option><option value="C">ビタンC優先</option><option value="T">トレレ優先</option></select><small id="pd"></small></label>
+<p>チケットは今の手持ち枚数です。「引いた」を押すと1枚ずつ減ります。にゃんこは、にゃんこ+と猫目の両方に使います。獲得数が同じルートが複数あれば、にゃんこより福引を多く使う方を選びます。</p>
+<label class="w">優先順位<select id="pri" aria-describedby="pd"><option value="sum">標準（同数ならビタンC）</option><option value="T">トレレ優先（同数ならトレレ）</option></select><small id="pd"></small></label>
 <label class="w">ルートの決め方<select id="mode" aria-describedby="md"><option value="opt">手持ちの枚数で最適にする</option><option value="run">最優先ルートをなくなるまで引く</option></select><small id="md"></small></label>
 <button class="go">更新</button>
 </form></details>
 <div id="info"><ul id="cnt"></ul><p id="sure" hidden></p><p id="tix"></p></div>
-<div class="tools"><button id="jump" type="button">現在地へ</button><button id="yami" type="button">次の闇猫目へ</button><button id="half" type="button"></button><button id="cat" type="button"></button><button id="xl" type="button">Excelに出力</button><button id="reset" type="button">全部戻す</button></div>
+<div class="tools"><button id="cut" type="button">次に引くマスを1行目にする</button><button id="jump" type="button">現在地へ</button><button id="yami" type="button">次の闇猫目へ</button><button id="half" type="button"></button><button id="cat" type="button"></button><button id="xl" type="button">Excelに出力</button><button id="reset" type="button">全部戻す</button></div>
 <details id="guide"><summary>表の見方</summary><dl>
 <dt><span class="key" style="box-shadow:inset 0 0 0 2px var(--edge)">12</span></dt><dd>青枠と番号が付いたマスを引きます。数字は引く順番です。</dd>
 <dt><span class="key" style="background:var(--now)">濃い黄</span></dt><dd>黒枠と合わせて、次に引くマスを示します。引いたマスは灰色になります。</dd>
@@ -93,6 +93,7 @@ main{padding-bottom:24px}}
 <dt>RB7)</dt><dd>再抽選で着いたマスで、さらに同じものが出たときの結果です。</dd>
 <dt>(CE⇒闇猫目)</dt><dd>そのマスで猫目ガチャを引くと、闇猫目が出ます。</dd>
 <dt>マスを押す</dt><dd>そこまで引いたことになります。間違えたら「元に戻す」を押してください。</dd>
+<dt>1行目にする</dt><dd>引いたところまでを反映し、次に引くマスをA1にして表を作り直します。</dd>
 </dl></details>
 </aside>
 <style>
@@ -155,12 +156,14 @@ function draw(n,g,last){const [th,ps]=P[g],v=S[n+1]%10000,b=th.findIndex(t=>v<t)
 const back1=x=>{x=(x^x<<15^x<<30)>>>0;x=(x^x>>>17)>>>0;return(x^x<<13^x<<26)>>>0};
 const ad=n=>'AB'[n%2]+(n/2+1|0);
 const kind=i=>i===2058?'D':i===2057?'C':i===2001?'T':i>=1000&&i<=1008?'B':i>=209&&i<=313?'G':'';
-// 優先順位: 闇猫目 > ビタンC+トレレ > ビタンC > 青字 > 緑字。同点なら切り替えが少ない方
+// 優先順位: 闇猫目 > ビタンC+トレレの合計 > ビタンC（設定でトレレ） > 青字 > 緑字
+// 獲得数が同じなら: にゃんこチケットが少ない > 福引チケットが多い > 切り替えが少ない
 const W={D:1e12,C:1e9+1e6,T:1e9,B:1e3,G:1,'':0};
-// sum: ビタンC+トレレの合計（同数ならビタンC） / C: ビタンCの数、次にトレレ / T: トレレの数、次にビタンC
-const prio=p=>{W.C=p==='C'?1e9:p==='T'?1e6:1e9+1e6;W.T=p==='C'?1e6:1e9};
+// sum: 合計が同じならビタンC / T: 合計が同じならトレレ
+const prio=p=>{W.C=1e9+(p==='T'?0:1e6);W.T=1e9+(p==='T'?1e6:0)};
+const RES={64:0,65:0,62:1,63:2},COST={64:1e6,65:1e6,62:-1e3,63:0};
 function solve(n0,last0,g0,E){const dp=Array.from({length:E+40},()=>new Map());dp[n0].set('s',{v:0,w:0,it:last0,g:g0});
- for(let n=n0;n<E;n++){for(const s of dp[n].values())for(const g of GS){const r=draw(n,g,s.it),v=s.v+W[kind(r.it)],w=s.w+(s.g!==null&&s.g!==g?1:0),m=dp[n+r.c],k=r.it+'_'+g,o=m.get(k);
+ for(let n=n0;n<E;n++){for(const s of dp[n].values())for(const g of GS){const r=draw(n,g,s.it),v=s.v+W[kind(r.it)],w=s.w+COST[g]+(s.g!==null&&s.g!==g?1:0),m=dp[n+r.c],k=r.it+'_'+g,o=m.get(k);
   if(!o||v>o.v||(v===o.v&&w<o.w))m.set(k,{v,w,it:r.it,g,n,c:r.c,first:r.first,p:s})}if(n>n0)dp[n]=null}
  let b=null;for(let m=E;m<E+40;m++)for(const s of dp[m].values())if(!b||s.v>b.v||(s.v===b.v&&s.w<b.w))b=s;
  const path=[];for(let s=b;s&&s.p;s=s.p)path.push({n:s.n,g:s.g,it:s.it,c:s.c,first:s.first});return path.reverse()}
@@ -169,7 +172,6 @@ function grid(E){const out=[],links={},above=[{},{}];for(let n=0;n<E;n++){const 
 // 手持ち枚数つきの最適ルート。R=[にゃんこ,福引,福引G]（null=上限なし）
 // 1) 枚数に値段をつけた緩和問題で「この先これ以上は取れない」上限を出す
 // 2) 上限が現在の最良に届かない候補を捨てながら全候補を調べる。捨て残しなく終われば最適と確定
-const RES={64:0,65:0,62:1,63:2};
 function limited(n0,last0,E,R,cap=3e6,tick=()=>{}){
  let d=0;{const p=solve(n0,last0,null,E);for(const q of p)if(q.it===2058)d++}
  let work=0,proven=true,b=null;for(;d>=0;d--){let r=fixed(n0,last0,E,R,d,cap/3,tick);work+=r.work;
@@ -177,7 +179,11 @@ function limited(n0,last0,E,R,cap=3e6,tick=()=>{}){
   // 合計数まで確定していれば、合計も固定してもう一段詰める
   const s=Math.floor((r.v-d*1e12)/1e9);if(!r.proven&&r.ub<d*1e12+(s+1)*1e9-1){const q=fixed(n0,last0,E,R,d,cap,tick,s,r.v);work+=q.work;b=q.path?q:{...r,proven:q.none};
    if(!b.proven){const z=fixed(n0,last0,E,R,d,cap,tick,-1,b.v);work+=z.work;if(z.path)b={...z,ub:Math.min(z.ub,b.ub)};else if(z.none)b.proven=true}}break}if(!r.none)proven=false}
- b??={path:[],v:0,ub:0,proven:true};const path=b.path;let end=0;path.forEach((q,i)=>{if(kind(q.it))end=i+1});path.length=end;
+ b??={path:[],v:0,ub:0,proven:true};
+ // 獲得数を変えずに、にゃんこ（次に福引G）の枚数をどこまで減らせるか
+ if(b.v>0){const lim=R.slice();for(const r of[0,2]){const cnt=()=>b.path.filter(q=>RES[q.g]===r).length,test=k=>{const L=lim.slice();L[r]=k;const q=fixed(n0,last0,E,L,d,cap/8,tick,-1,b.v-1);work+=q.work;if(q.path&&q.v>=b.v){b={...b,path:q.path};return true}return false};
+   let hi=cnt(),lo=-1;if(hi>0&&test(hi-1)){hi=cnt();while(hi-lo>1){const m=(hi+lo)>>1;if(test(m))hi=cnt();else lo=m}}lim[r]=hi}}
+ const path=b.path;let end=0;path.forEach((q,i)=>{if(kind(q.it))end=i+1});path.length=end;
  return{path,v:b.v,ub:b.ub,proven:proven&&b.proven,work}}
 function fixed(n0,last0,E,R,DT,cap,tick,ST=-1,best=-1){
  const max=Math.ceil((E-n0)/2),L=R.map(x=>x===null||x>=max?max:x),free=L.map(x=>x>=max);
@@ -259,6 +265,7 @@ const $=i=>document.getElementById(i),KEY='nroute-v1';
 let mem={},first=true;try{mem=JSON.parse(localStorage.getItem(KEY))||{}}catch{}
 mem.logs??={};first=!mem.st;
 let st={seed:123,rows:500,prev:'',cat:false,half:true,mode:'run',pri:'sum',view:matchMedia('(max-width:600px)').matches?'list':'table',...(mem.st||{})},rec,path=[],map=new Map();
+if(st.pri!=='T')st.pri='sum';
 const id=()=>st.seed+'|'+st.prev,E=()=>st.rows*2;
 const save=()=>{mem.st=st;try{localStorage.setItem(KEY,JSON.stringify(mem))}catch{}};
 const cls={D:'yami',C:'hit',T:'hit',B:'blue',G:'green'};
@@ -274,7 +281,7 @@ const FS=['seed','rows','prev','k0','k1','k2','mode','pri'],vals=()=>FS.map(i=>$
 // 入力欄が「更新」前の内容かどうか
 let dirty=false;const chk=()=>{const v=vals(),a=applied();dirty=v.some((x,i)=>x!==a[i]);$('dirty').hidden=!dirty;note();mark()};
 const note=()=>{$('md').textContent=$('mode').value==='run'?'枚数を気にせず組んだ最優先ルートをたどり、チケットが足りなくなったところで止まります。':'今の枚数で取れる数がいちばん多くなるように、ルート全体を組み直します。';
- $('pd').textContent='闇猫目の次に、'+{sum:'ビタンCとトレレの合計を多くします。同数ならビタンCが多い方を選びます。',C:'ビタンCを多くし、その次にトレレを多くします。',T:'トレレを多くし、その次にビタンCを多くします。'}[$('pri').value]+'その後は青字、緑字の順です。'};
+ $('pd').textContent='闇猫目の次に、ビタンCとトレレの合計をいちばん多くします。合計が同じなら'+($('pri').value==='T'?'トレレ':'ビタンC')+'が多い方を選び、その後は青字、緑字の順です。'};
 let job=0,busy=false,wk=null,flag=2;
 // 重い計算は別スレッドで行う
 function ask(n,last,R,done){wk?.terminate();wk=null;const me=++job,fin=r=>{if(me===job){wk=null;done(r)}},here=()=>setTimeout(()=>me===job&&fin(limited(n,last,E(),R)),30);
@@ -292,7 +299,7 @@ function build(after){ // 引いた記録の続きに最適ルートをつなぐ
   show()};
  if(n>=E())return join([],2);
  if(st.mode==='run'||!rec.lim||rec.lim.every(x=>x===null))return join(solve(n,last,g,E()),2);
- const u=used(rec.log.slice(0,b)),L=rec.lim.map((x,i)=>x===null?null:Math.max(0,x-u[i])),key=JSON.stringify([st.rows,L,rec.log.slice(0,b),...(st.pri==='sum'?[]:[st.pri])]);
+ const u=used(rec.log.slice(0,b)),L=rec.lim.map((x,i)=>x===null?null:Math.max(0,x-u[i])),key=JSON.stringify([st.rows,L,rec.log.slice(0,b),st.pri,'v2']);
  if(rec.plan?.k===key){const tail=[];let m=n,z=last;for(const x of rec.plan.g){const r=draw(m,x,z);tail.push({n:m,g:x,...r});m+=r.c;z=r.it}return join(tail,rec.plan.f)}
  busy=true;path=head;show();const r0=rec;
  ask(n,last,L,r=>{busy=false;const f=r.proven?2:r.ub<(Math.floor(r.v/1e9)+1)*1e9-1?1:0;r0.plan={k:key,g:r.path.map(q=>q.g),f};save();join(r.path,f)})}
@@ -317,12 +324,12 @@ function mark(){const d=Math.min(rec.log.length,path.length),H=halt(d);stop=H.at
  for(const c of document.querySelectorAll('main [data-i]')){const i=+c.dataset.i;c.classList.toggle('d',i<d);c.classList.toggle('n',i===d&&i<stop);c.classList.toggle('s',S0&&i===stop);c.classList.toggle('x',i>stop)}
  const t={},h={},k={};path.slice(0,stop).forEach((q,i)=>{const x=kind(q.it);t[x]=(t[x]||0)+1;if(i<d)h[x]=(h[x]||0)+1;else k[q.g]=(k[q.g]||0)+1});
  $('cnt').innerHTML=[['D','闇猫目'],['C','ビタンC'],['T','トレレ'],['B','青字'],['G','緑字']].map(([x,l])=>`<li><span class="${cls[x]}">${l}</span><b>${h[x]||0}</b> / ${t[x]||0}</li>`).join('')+`<li><span>引いた回数</span><b>${d}</b> / ${stop}</li>`;
- const lf0=left(),pn={sum:'標準',C:'ビタンC優先',T:'トレレ優先'}[st.pri]+'・'+(st.mode==='run'?'なくなるまで':'手持ちで最適'),tk=rec.lim?.some(x=>x!==null)?`残り: ${TN.map((x,i)=>x+' '+(lf0[i]??'∞')).join('・')}`:`${st.rows}行・枚数の上限なし`;
- $('sv').textContent=st.seed;for(const b of document.querySelectorAll('.pv'))b.disabled=busy||dirty;$('cond').innerHTML=`<b>SEED ${st.seed}</b><br>${pn}<br>${tk}`;$('sum').innerHTML=`<b>設定　SEED ${st.seed}</b><br>${pn}・${tk}`;$('xl').disabled=busy;
+ const lf0=left(),pn={sum:'標準',T:'トレレ優先'}[st.pri]+'・'+(st.mode==='run'?'なくなるまで':'手持ちで最適'),tk=rec.lim?.some(x=>x!==null)?`残り: ${TN.map((x,i)=>x+' '+(lf0[i]??'∞')).join('・')}`:`${st.rows}行・枚数の上限なし`;
+ $('sv').textContent=st.seed;for(const b of document.querySelectorAll('.pv'))b.disabled=busy||dirty;$('cond').innerHTML=`<b>SEED ${st.seed}</b><br>${pn}<br>${tk}`;$('sum').innerHTML=`<b>設定　SEED ${st.seed}</b><br>${pn}・${tk}`;$('xl').disabled=busy;$('cut').disabled=busy||dirty||!d;
  const lim=rec.lim?.some(x=>x!==null),lf=left(),kk=[(k[64]||0)+(k[65]||0),k[62]||0,k[63]||0];
  $('tix').textContent=busy?'':(lim?(S0?'止まるまでに使う枚数／手持ち: ':'この先で使う枚数／手持ち: '):'残りに必要な枚数（1回1枚）: ')+TN.map((x,i)=>`${x} ${kk[i]}${lim?'／'+(lf[i]??'上限なし'):''}${i?'':`（うち猫目 ${k[65]||0}）`}`).join('、');
  const run=st.mode==='run',Z=S0?path[stop]:null,why=S0?`${TN[H.r]}チケットが${H.last<0?'0枚で':`${H.last+1}回目で0枚になり`}、${stop+1}回目（${ad(Z.n)}の${GN[Z.g]}）で必要になります。`:'';
- $('sure').hidden=busy||!lim&&!run;$('sure').textContent=['この枚数で見つかった最良のルートです。もっと良いルートが残っている可能性があります。',`闇猫目の数と${{sum:'ビタンC＋トレレの合計',C:'ビタンCの数',T:'トレレの数'}[st.pri]}は、この枚数での最大です。それより下の順位は、わずかに改善できる可能性があります。`,'この枚数での最適ルートです。'][flag];
+ $('sure').hidden=busy||!lim&&!run;$('sure').textContent=['この枚数で見つかった最良のルートです。もっと良いルートが残っている可能性があります。',`闇猫目の数とビタンC＋トレレの合計は、この枚数での最大です。それより下の順位は、わずかに改善できる可能性があります。`,'この枚数での最適ルートです。'][flag];
  if(run)$('sure').textContent=S0?(stop?`最優先ルートは${stop}回目で止まります。`:'最優先ルートは1回も引けません。')+why:lim?'最優先ルートを最後まで引けます。':'設定で枚数を入れると、最優先ルートのどこで止まるかが出ます。';
  const q=d<stop?path[d]:null;$('did').disabled=!q||dirty;$('dt').hidden=!q;$('undo').disabled=!d||busy||dirty;
  $('next').innerHTML=q?`<small>${d+1}回目・${ad(q.n)}</small><b>${GN[q.g]}</b> → ${nm(q.it)}${q.c>2?`<small>${N[q.first]}がかぶって再抽選。次は${ad(q.n+q.c)}</small>`:''}`:busy?'<b>最適ルートを計算中…</b><small>枚数によっては数十秒かかります</small>':S0?`<b>ここで停止</b><small>${TN[H.r]}チケットがありません。${stop+1}回目・${ad(Z.n)}は ${GN[Z.g]} → ${N[Z.it]} です。設定で枚数を増やすと続きを引けます。</small>`:d?'<b>ルートをすべて引き終えました</b>':'<b>この枚数で取れる対象はありません</b>';
@@ -391,6 +398,10 @@ let dl=null;const getDl=()=>dl??=window.claude?.use?window.claude.use('downloads
 $('xl').onclick=async()=>{const b=$('xl');b.disabled=true;try{const blob=toExcel(),name=`gacha_route_${st.seed}.xlsx`;
   if(getDl()){const d=await dl;if(!d){say('この画面ではファイルを保存できません。');return}try{await d.save({filename:name,data:blob});say('Excelファイルを保存しました。')}catch{say('保存されませんでした。もう一度押すとやり直せます。')}}
   else{const a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download=name;document.body.append(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(a.href),60000);say('Excelファイルを書き出しました。')}}finally{b.disabled=busy}};
+// 引いたところまでを反映し、次に引く位置をA1にする
+$('cut').onclick=()=>{const d=Math.min(rec.log.length,path.length);if(lock()||!d)return;const q=path[d-1],o=st.seed,sn={...keep(),st:JSON.stringify(st)},lim=rec.lim?left():null,v=String(q.it);
+ st={...st,seed:S[q.n+q.c],prev:[...$('prev').options].some(x=>x.value===v)?v:''};mem.logs[id()]={log:[],base:[0],lim};save();build();load();chk();go(0);
+ say(`${d}回分を反映し、${ad(q.n+q.c)}を1行目にしました（SEED ${o} → ${st.seed}）。`,sn)};
 $('reset').onclick=()=>{if(lock())return;if(!rec.log.length)return say('まだ1回も引いていません。');const s=keep(),n=rec.log.length;mem.logs[id()]={log:[],base:[0],lim:rec.lim};save();build();fill();go(0);say(`${n}回分の消し込みを全部戻しました。`,s)};
 $('f').oninput=$('f').onchange=chk;$('apply').onclick=()=>$('f').requestSubmit();
 const load=()=>{$('seed').value=st.seed;$('rows').value=st.rows;$('prev').value=st.prev;$('mode').value=st.mode;$('pri').value=st.pri;fill()};
@@ -405,8 +416,8 @@ $('f').onsubmit=e=>{e.preventDefault();const s=$('seed').value.trim(),r=+$('rows
  const old=st.mode+st.pri;st.mode=$('mode').value;st.pri=$('pri').value;const now=st.mode+st.pri;
  const u=used(rec.log),nl=tk.every(x=>x==='')?null:tk.map((x,i)=>x===''?null:+x+u[i]);const ch=JSON.stringify(nl)!==JSON.stringify(rec.lim??null);if(ch||old!==now){rec.lim=nl;if((st.mode==='opt'||old!==now)&&rec.log.length&&rec.base.at(-1)!==rec.log.length)rec.base.push(rec.log.length)}
  save();load();chk();was===st.seed?say(''):say(`SEEDを${was}から${st.seed}に変えました。引いた記録はSEEDごとに別です。`,sn);build();$('set').open=false;if(!matchMedia('(min-width:1000px)').matches)$('top').scrollIntoView()};
-function start(d){if(d?.st){st={...st,...d.st};mem.logs[id()]=d.rec;first=false}
- $('set').open=d?.open??first;build();load();d?.f?.forEach((x,i)=>{$(FS[i]).value=x});chk();if(rec.log.length)go(Math.min(rec.log.length,path.length-1))}
+function start(d){if(d?.st){st={...st,...d.st};if(st.pri!=='T')st.pri='sum';mem.logs[id()]=d.rec;first=false}
+ $('set').open=d?.open??first;build();load();d?.f?.forEach((x,i)=>{$(FS[i]).value=x});if(!$('pri').value)$('pri').value='sum';chk();if(rec.log.length)go(Math.min(rec.log.length,path.length-1))}
 const hot=window.claude?.hot;hot?.snapshot?.(()=>({st,rec,open:$('set').open,f:FS.map(i=>$(i).value)}));
 hot?.ready?hot.ready(start):start(hot?.data??{});
 }</script>
