@@ -72,7 +72,7 @@ main{padding-bottom:24px}}
 <label class="h">SEED<input id="seed" inputmode="numeric" autocomplete="off"></label>
 <label class="h">行数（10〜900）<input id="rows" type="number" min="10" max="900"></label>
 <label class="w">A1の直前に出たもの<select id="prev"></select></label>
-<button class="pv" type="button">1つ手前のSEEDへ</button>
+<button class="pv" type="button">1回分手前のSEEDへ</button>
 <label>にゃんこ<input id="k0" inputmode="numeric" placeholder="上限なし" autocomplete="off" aria-label="にゃんこチケット"></label>
 <label>福引<input id="k1" inputmode="numeric" placeholder="上限なし" autocomplete="off" aria-label="福引チケット"></label>
 <label>福引G<input id="k2" inputmode="numeric" placeholder="上限なし" autocomplete="off" aria-label="福引Gチケット"></label>
@@ -131,7 +131,7 @@ tr,.li{scroll-margin:120px 0 40px}
 #ls{max-width:900px}.li{grid-template-columns:60px 56px 110px 170px minmax(0,1fr);min-height:38px}.li small,.li.s::after{grid-column:5}}
 </style>
 <main>
-<div id="top"><div class="cd"><p id="cond"></p><div class="sd"><span>初期SEED <b id="sv"></b></span><button class="pv" type="button">1つ手前のSEEDへ</button></div><div class="lg"><span class="key" style="background:var(--now)">次に引く</span><span class="key" style="background:var(--route);box-shadow:inset 0 0 0 2px var(--edge)">ルート</span><span class="key" style="background:var(--done)">引いた</span><span class="key" style="background:var(--hd)">闇猫目</span><span class="key" style="background:var(--hc)">ビタンC</span><span class="key" style="background:var(--ht)">トレレ</span><span class="key" id="ks" style="background:var(--stop);color:var(--stopt)" hidden>ここで停止</span><span class="key" id="kx" style="outline:2px dashed var(--edge);outline-offset:-2px" hidden>停止した先</span></div><div class="seg" role="group" aria-label="表示の切り替え"><button id="vt" type="button">表</button><button id="vl" type="button">順番</button></div><button id="up" type="button">設定</button></div>
+<div id="top"><div class="cd"><p id="cond"></p><div class="sd"><span>初期SEED <b id="sv"></b></span><button class="pv" type="button">1回分手前のSEEDへ</button></div><div class="lg"><span class="key" style="background:var(--now)">次に引く</span><span class="key" style="background:var(--route);box-shadow:inset 0 0 0 2px var(--edge)">ルート</span><span class="key" style="background:var(--done)">引いた</span><span class="key" style="background:var(--hd)">闇猫目</span><span class="key" style="background:var(--hc)">ビタンC</span><span class="key" style="background:var(--ht)">トレレ</span><span class="key" id="ks" style="background:var(--stop);color:var(--stopt)" hidden>ここで停止</span><span class="key" id="kx" style="outline:2px dashed var(--edge);outline-offset:-2px" hidden>停止した先</span></div><div class="seg" role="group" aria-label="表示の切り替え"><button id="vt" type="button">表</button><button id="vl" type="button">順番</button></div><button id="up" type="button">設定</button></div>
 <div id="hs"><table><colgroup></colgroup><thead id="th"></thead></table></div></div>
 <div id="wrap"><table><colgroup></colgroup><tbody id="tb"></tbody></table></div>
 <div id="ls" hidden></div>
@@ -391,7 +391,7 @@ $('xl').onclick=async()=>{const b=$('xl');b.disabled=true;try{const blob=toExcel
 $('reset').onclick=()=>{if(lock())return;if(!rec.log.length)return say('まだ1回も引いていません。');const s=keep(),n=rec.log.length;mem.logs[id()]={log:[],base:[0],lim:rec.lim};save();build();fill();go(0);say(`${n}回分の消し込みを全部戻しました。`,s)};
 $('f').oninput=$('f').onchange=chk;$('apply').onclick=()=>$('f').requestSubmit();
 const load=()=>{$('seed').value=st.seed;$('rows').value=st.rows;$('prev').value=st.prev;$('mode').value=st.mode;$('pri').value=st.pri;fill()};
-for(const b of document.querySelectorAll('.pv'))b.onclick=()=>{if(lock())return;const o=st.seed;$('seed').value=back1(o);$('prev').value='';$('f').requestSubmit();$('msg').textContent=`1つ手前のSEEDで表示しています。前のA1（SEED ${o}）は、いまのB1です。引いた記録はSEEDごとに別です。`};
+for(const b of document.querySelectorAll('.pv'))b.onclick=()=>{if(lock())return;const o=st.seed;$('seed').value=back1(back1(o));$('prev').value='';$('f').requestSubmit();$('msg').textContent=`1回分手前のSEEDで表示しています。前のA1（SEED ${o}）は、いまのA2です。引いた記録はSEEDごとに別です。`};
 $('revert').onclick=()=>{load();chk();say('')};
 $('f').onsubmit=e=>{e.preventDefault();const s=$('seed').value.trim(),r=+$('rows').value,tk=[0,1,2].map(i=>$('k'+i).value.trim());
  if(!/^\d{1,10}$/.test(s)||+s<1||+s>4294967295)return say('SEEDは1〜4294967295の数字で入れてください。');
