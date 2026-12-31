@@ -6,7 +6,7 @@
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <style>
 :root{color-scheme:light dark;--bg:light-dark(#fff,#15181c);--ink:light-dark(#2b2b2b,#e6e8ea);--sub:light-dark(#5d646b,#a3abb3);--line:light-dark(#dcdfe2,#343a41);--head:light-dark(#eee,#23282e);
---a:light-dark(#e3f2fd,#173247);--b:light-dark(#fce4ec,#472535);--route:light-dark(#b9e6fb,#14506d);--done:light-dark(#d5d8db,#30353b);--now:light-dark(#ffe45c,#7a6200);--blue:light-dark(#0062cc,#74b9ff);--green:light-dark(#1b5e20,#86d08b);--dark:light-dark(#7a1fa2,#dda2f5);--stop:light-dark(#ffe1dc,#4a1d18);--red:light-dark(#b3261e,#ff9d92);--btn:#0b5a94}
+--a:light-dark(#e3f2fd,#173247);--b:light-dark(#fce4ec,#472535);--route:light-dark(#b9e6fb,#14506d);--done:light-dark(#d5d8db,#30353b);--now:light-dark(#ffe45c,#7a6200);--blue:light-dark(#0062cc,#74b9ff);--green:light-dark(#1b5e20,#86d08b);--dark:light-dark(#7a1fa2,#dda2f5);--stop:light-dark(#2b2b2b,#f0f0f0);--stopt:light-dark(#fff,#1b1b1b);--red:light-dark(#c00f1a,#ffb0aa);--edge:light-dark(#0b6fb0,#5cc0f5);--hd:light-dark(#dfc3f5,#54307a);--ht:light-dark(#ffdcae,#6b4312);--hc:light-dark(#ffd3da,#6b2436);--btn:#0b5a94}
 :root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
 *{box-sizing:border-box;min-width:0}
 body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 -apple-system,"Helvetica Neue",Arial,"Hiragino Kaku Gothic ProN","Hiragino Sans",Meiryo,sans-serif;overflow-x:clip}
@@ -15,7 +15,7 @@ button{min-height:44px;padding:6px 14px;border:1px solid var(--line);border-radi
 button:disabled{opacity:.45;cursor:default}
 .go{background:var(--btn);border-color:var(--btn);color:#fff;font-weight:700}
 :focus-visible{outline:3px solid var(--blue);outline-offset:1px}
-.blue{color:var(--blue);font-weight:700}.green{color:var(--green)}.bold{font-weight:700}.yami{color:var(--dark);font-weight:700}
+.blue{color:var(--blue);font-weight:700}.green{color:var(--green);font-weight:700}.hit{color:var(--red);font-weight:700}.bold{font-weight:700}.yami{color:var(--dark);font-weight:700}
 [hidden]{display:none!important}
 @media(prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
 </style></head><body>
@@ -26,7 +26,7 @@ form,.tools{display:flex;flex-wrap:wrap;gap:10px;align-items:end}
 label{display:grid;font-size:13px;color:var(--sub);gap:2px}
 input,select{height:44px;padding:0 10px;border:1px solid var(--line);border-radius:6px;background:var(--bg);color:var(--ink)}
 #none{margin:18px 0;font-size:17px}
-#seed{width:9.5em}#rows{width:5.5em}#prev{width:10em}#mode{width:17.5em;max-width:100%}.tk{width:7.5em}
+#seed{width:9.5em}#rows{width:5.5em}#prev{width:10em}#mode,#pri{width:17.5em;max-width:100%}.tk{width:7.5em}
 #lh{flex-basis:100%;margin:0;font-size:13px;color:var(--sub)}
 #msg{margin:8px 0 0;font-size:14px}
 #cnt{display:flex;flex-wrap:wrap;gap:4px 20px;margin:14px 0 4px;padding:0;list-style:none}
@@ -45,9 +45,10 @@ input,select{height:44px;padding:0 10px;border:1px solid var(--line);border-radi
 <label>にゃんこチケット<input id="k0" class="tk" inputmode="numeric" placeholder="上限なし" autocomplete="off"></label>
 <label>福引チケット<input id="k1" class="tk" inputmode="numeric" placeholder="上限なし" autocomplete="off"></label>
 <label>福引Gチケット<input id="k2" class="tk" inputmode="numeric" placeholder="上限なし" autocomplete="off"></label>
+<label>優先順位<select id="pri"><option value="sum">標準（ビタンC＋トレレの合計）</option><option value="C">ビタンC優先</option><option value="T">トレレ優先</option></select></label>
 <label>ルートの決め方<select id="mode"><option value="opt">手持ちの枚数で最適にする</option><option value="run">最優先ルートをなくなるまで引く</option></select></label>
 <button class="go">更新</button>
-<p id="lh">チケットは今の手持ち枚数です。空欄は上限なしで、「引いた」を押すと1枚ずつ減ります。にゃんこチケットは、にゃんこ+と猫目の両方に使います。</p>
+<p id="lh">チケットは今の手持ち枚数です。空欄は上限なしで、「引いた」を押すと1枚ずつ減ります。にゃんこチケットは、にゃんこ+と猫目の両方に使います。どの優先順位でも闇猫目が最優先で、青字と緑字はビタンCとトレレの次です。</p>
 </form>
 <p id="msg" role="status" hidden></p>
 <p id="none" hidden>SEEDを入れて「更新」を押すと、ガチャの表と最適ルートが出ます。</p>
@@ -56,7 +57,7 @@ input,select{height:44px;padding:0 10px;border:1px solid var(--line);border-radi
 <p id="tix"></p>
 <p id="sure" hidden></p>
 <div class="tools"><button id="jump" type="button">現在地へ</button><button id="yami" type="button">次の闇猫目へ</button><button id="half" type="button" aria-pressed="true">段をそろえる</button><button id="cat" type="button" aria-pressed="false">猫目の列を表示</button><button id="reset" type="button">消し込みを全部戻す</button></div>
-<p class="help"><span class="key" style="background:var(--now)">次に引く</span><span class="key" style="background:var(--route)">ルート</span><span class="key" style="background:var(--done)">引いた</span><span class="key" id="ks" style="background:var(--stop)" hidden>ここで停止</span><span class="key" id="kx" style="outline:2px dashed var(--route);outline-offset:-2px" hidden>停止した先のルート</span><br>数字は引く順番です。ルートのマスには、実際の順番で引いたときの結果を出しています。ルートのマスを押すと、そこまで引いたことになります。</p>
+<p class="help"><span class="key" style="background:var(--now)">次に引く</span><span class="key" style="background:var(--route);box-shadow:inset 0 0 0 2px var(--edge)">ルート（青枠）</span><span class="key" style="background:var(--done)">引いた</span><span class="key" id="ks" style="background:var(--stop);color:var(--stopt)" hidden>ここで停止</span><span class="key" id="kx" style="outline:2px dashed var(--edge);outline-offset:-2px" hidden>停止した先のルート</span><br><span class="key" style="background:var(--hd)">闇猫目</span><span class="key" style="background:var(--hc)">ビタンC</span><span class="key" style="background:var(--ht)">トレレ</span><br>数字は引く順番です。ルートのマスには、実際の順番で引いたときの結果を出しています。ルートのマスを押すと、そこまで引いたことになります。</p>
 </div>
 </header>
 <style>
@@ -68,10 +69,13 @@ th{background:var(--head)}th.a{background:var(--a)}th.b{background:var(--b)}
 thead{position:sticky;top:0;z-index:2}.wide thead{position:static}
 .no{width:40px}.half tbody tr{height:27px}.half tbody td,.half tbody th{padding-block:3px}
 tr{scroll-margin:90px 0 260px}
-td.r{background:var(--route);cursor:pointer}td.d{background:var(--done);color:var(--sub)}td.d *{color:inherit}
-td.x{background:transparent;outline:2px dashed var(--route);outline-offset:-3px;cursor:default}
-td.s{background:var(--stop);outline:3px solid var(--red);outline-offset:-3px;cursor:default}td.s i::before{content:"ここで停止";display:block;color:var(--red)}
-td.n{background:var(--now);outline:3px solid var(--ink);outline-offset:-3px}
+td.hD{background:var(--hd)}td.hT{background:var(--ht)}td.hC{background:var(--hc)}
+td.r{box-shadow:inset 0 0 0 3px var(--edge);cursor:pointer}td.r:not(.hD,.hT,.hC){background:var(--route)}
+td.r i{width:fit-content;margin:0 auto 1px;padding:0 6px;border-radius:3px;background:var(--edge);color:light-dark(#fff,#0c1a24)}
+#tb td.d{background:var(--done);color:var(--sub);box-shadow:none}#tb td.d *{color:inherit}#tb td.d i{background:none}
+#tb td.x{box-shadow:none;outline:2px dashed var(--edge);outline-offset:-3px;cursor:default}#tb td.x:not(.hD,.hT,.hC){background:transparent}#tb td.x i{background:none;color:inherit}
+#tb td.s{background:var(--stop);color:var(--stopt);box-shadow:none;cursor:default}#tb td.s *{color:inherit}#tb td.s i{background:none}td.s i::before{content:"ここで停止";display:block}
+#tb td.n{background:var(--now);box-shadow:none;outline:3px solid var(--ink);outline-offset:-3px}
 td i{font-style:normal;font-size:12px;font-weight:700;display:block;font-variant-numeric:tabular-nums}
 td em{font-style:normal;font-weight:700}
 @media(max-width:560px){table{font-size:11px}td i{font-size:10px}.no{width:28px}#wrap{padding-inline:0}}
@@ -110,6 +114,8 @@ const ad=n=>'AB'[n%2]+(n/2+1|0);
 const kind=i=>i===2058?'D':i===2057?'C':i===2001?'T':i>=1000&&i<=1008?'B':i>=209&&i<=313?'G':'';
 // 優先順位: 闇猫目 > ビタンC+トレレ > ビタンC > 青字 > 緑字。同点なら切り替えが少ない方
 const W={D:1e12,C:1e9+1e6,T:1e9,B:1e3,G:1,'':0};
+// sum: ビタンC+トレレの合計（同数ならビタンC） / C: ビタンCの数、次にトレレ / T: トレレの数、次にビタンC
+const prio=p=>{W.C=p==='C'?1e9:p==='T'?1e6:1e9+1e6;W.T=p==='C'?1e6:1e9};
 function solve(n0,last0,g0,E){const dp=Array.from({length:E+40},()=>new Map());dp[n0].set('s',{v:0,w:0,it:last0,g:g0});
  for(let n=n0;n<E;n++){for(const s of dp[n].values())for(const g of GS){const r=draw(n,g,s.it),v=s.v+W[kind(r.it)],w=s.w+(s.g!==null&&s.g!==g?1:0),m=dp[n+r.c],k=r.it+'_'+g,o=m.get(k);
   if(!o||v>o.v||(v===o.v&&w<o.w))m.set(k,{v,w,it:r.it,g,n,c:r.c,first:r.first,p:s})}if(n>n0)dp[n]=null}
@@ -137,7 +143,7 @@ function fixed(n0,last0,E,R,DT,cap,tick,ST=-1,best=-1){
  const ids=new Map(),st=[],byN=Array.from({length:E+40},()=>[]);
  const get=(n,last,d,s)=>{if(n<E&&!GS.some(g=>draw(n,g,last).c>2))last=null;if(n>=E)last=null;const k=n+'_'+last+'_'+d+'_'+s;let i=ids.get(k);if(i===undefined){i=st.length;ids.set(k,i);st.push({n,last,d,s,e:[]});byN[n].push(i)}return i};
  const s0=get(n0,last0,0,0);
- for(let n=n0;n<E;n++)for(const i of byN[n]){const m=new Map();for(const g of [64,65,62,63]){const r=draw(n,g,st[i].last),dd=st[i].d+(r.it===2058);ss=st[i].s+(ST>=0&&(r.it===2057||r.it===2001));if(dd>DT||ST>=0&&ss>ST)continue;const to=get(n+r.c,r.it,dd,ss),v=W[kind(r.it)],k=to+'_'+RES[g],o=m.get(k);if(!o||v>o.v)m.set(k,{to,v,g,r:RES[g]})}st[i].e=[...m.values()]}
+ for(let n=n0;n<E;n++)for(const i of byN[n]){const m=new Map();for(const g of [64,65,62,63]){const r=draw(n,g,st[i].last),dd=st[i].d+(r.it===2058);ss=st[i].s+(ST>=0&&(it=>it>=1e9&&it<1e12)(W[kind(r.it)]));if(dd>DT||ST>=0&&ss>ST)continue;const to=get(n+r.c,r.it,dd,ss),v=W[kind(r.it)],k=to+'_'+RES[g],o=m.get(k);if(!o||v>o.v)m.set(k,{to,v,g,r:RES[g]})}st[i].e=[...m.values()]}
  const ord=byN.flat(),M=ord.length,h=new Float64Array(M),ch=new Int8Array(M);
  let bg=null;const take=(v,gs)=>{if(v>=floor&&v>best){best=v;bg=gs}};
  // 緩和問題を1回解く
@@ -173,10 +179,11 @@ function fixed(n0,last0,E,R,DT,cap,tick,ST=-1,best=-1){
 const $=i=>document.getElementById(i),KEY='nroute-v1';
 let mem={};try{mem=JSON.parse(localStorage.getItem(KEY))||{}}catch{}
 mem.logs??={};
-let st={seed:'',rows:500,prev:'',cat:false,half:true,mode:'opt',...(mem.st||{})},rec,path=[],map=new Map();
+let st={seed:123,rows:500,prev:'',cat:false,half:true,mode:'run',pri:'sum',...(mem.st||{})},rec,path=[],map=new Map();
 const id=()=>st.seed+'|'+st.prev,E=()=>st.rows*2;
 const save=()=>{mem.st=st;try{localStorage.setItem(KEY,JSON.stringify(mem))}catch{}};
-const cls={D:'yami',C:'bold',T:'bold',B:'blue',G:'green'};
+const cls={D:'yami',C:'hit',T:'hit',B:'blue',G:'green'};
+const hue=i=>/[DTC]/.test(kind(i))?' h'+kind(i):'';
 const nm=i=>{const c=cls[kind(i)]||(i===2055||i===2056?'bold':'');return c?`<span class="${c}">${N[i]}</span>`:N[i]};
 const body=(n,r,R)=>r.c>2?`${nm(r.first)}<br>${R?'R':''}${ad(n+r.c)})${nm(r.it)}`:nm(r.it);
 $('prev').innerHTML='<option value="">わからない・かぶりなし</option>'+Object.keys(N).filter(i=>GS.some(g=>P[g][1][g===64?0:1].includes(+i))).map(i=>`<option value="${i}">${N[i]}${i==='2078'?'（福引G）':''}</option>`).join('');
@@ -186,10 +193,10 @@ const fill=()=>left().forEach((x,i)=>{$('k'+i).value=x??''});
 let job=0,busy=false,wk=null,flag=2;
 // 重い計算は別スレッドで行う
 function ask(n,last,R,done){wk?.terminate();wk=null;const me=++job,fin=r=>{if(me===job){wk=null;done(r)}},here=()=>setTimeout(()=>me===job&&fin(limited(n,last,E(),R)),30);
- try{const u=URL.createObjectURL(new Blob([$('core').textContent+';onmessage=e=>{const [s,n,l,E,R]=e.data;seeds(s,E+80);postMessage(limited(n,l,E,R))}'],{type:'text/javascript'}));
-  wk=new Worker(u);wk.onmessage=e=>{wk?.terminate();fin(e.data)};wk.onerror=()=>{wk=null;here()};wk.postMessage([st.seed,n,last,E(),R])}catch{here()}}
+ try{const u=URL.createObjectURL(new Blob([$('core').textContent+';onmessage=e=>{const [s,n,l,E,R,p]=e.data;prio(p);seeds(s,E+80);postMessage(limited(n,l,E,R))}'],{type:'text/javascript'}));
+  wk=new Worker(u);wk.onmessage=e=>{wk?.terminate();fin(e.data)};wk.onerror=()=>{wk=null;here()};wk.postMessage([st.seed,n,last,E(),R,st.pri])}catch{here()}}
 function build(after){ // 引いた記録の続きに最適ルートをつなぐ
- job++;wk?.terminate();wk=null;busy=false;
+ prio(st.pri);job++;wk?.terminate();wk=null;busy=false;
  const no=st.seed==='';$('none').hidden=!no;$('info').hidden=$('wrap').hidden=$('bar').hidden=no;if(no){rec={log:[],base:[0]};path=[];return}
  seeds(st.seed,E()+80);rec=mem.logs[id()]??={log:[],base:[0]};
  const b=rec.base.at(-1),head=[];let n=0,last=st.prev===''?null:+st.prev,g=null;
@@ -201,7 +208,7 @@ function build(after){ // 引いた記録の続きに最適ルートをつなぐ
   show()};
  if(n>=E())return join([],2);
  if(st.mode==='run'||!rec.lim||rec.lim.every(x=>x===null))return join(solve(n,last,g,E()),2);
- const u=used(rec.log.slice(0,b)),L=rec.lim.map((x,i)=>x===null?null:Math.max(0,x-u[i])),key=JSON.stringify([st.rows,L,rec.log.slice(0,b)]);
+ const u=used(rec.log.slice(0,b)),L=rec.lim.map((x,i)=>x===null?null:Math.max(0,x-u[i])),key=JSON.stringify([st.rows,L,rec.log.slice(0,b),...(st.pri==='sum'?[]:[st.pri])]);
  if(rec.plan?.k===key){const tail=[];let m=n,z=last;for(const x of rec.plan.g){const r=draw(m,x,z);tail.push({n:m,g:x,...r});m+=r.c;z=r.it}return join(tail,rec.plan.f)}
  busy=true;path=head;show();const r0=rec;
  ask(n,last,L,r=>{busy=false;const f=r.proven?2:r.ub<(Math.floor(r.v/1e9)+1)*1e9-1?1:0;r0.plan={k:key,g:r.path.map(q=>q.g),f};save();join(r.path,f)})}
@@ -209,8 +216,8 @@ function table(){const cs=st.cat?[64,62,63,65]:[64,62,63],G=grid(E());
  $('wrap').className=(st.cat?'wide ':'')+(st.half?'half':'');$('half').setAttribute('aria-pressed',st.half);$('half').textContent=st.half?'段をそろえる':'Bを半段ずらす';$('cat').setAttribute('aria-pressed',st.cat);$('cat').textContent=st.cat?'猫目の列を隠す':'猫目の列を表示';
  $('th').innerHTML=`<tr><th class="no" rowspan="2">No.</th><th class="a" colspan="${cs.length}">Track A</th><th class="b" colspan="${cs.length}">Track B</th>${st.half?'<th class="no" rowspan="2">No.</th>':''}</tr><tr>${['a','b'].map(t=>cs.map(g=>`<th class="${t}">${GN[g]}</th>`).join('')).join('')}</tr>`;
  const sp=st.half?' rowspan="2"':'',cell=(n,g)=>{const i=map.get(n),q=i===undefined?null:path[i];
-  if(q&&(q.g===g||(!st.cat&&q.g===65&&g===64)))return`<td${sp} class="r" data-i="${i}"><i>${i+1}</i>${q.g===65&&g===64?'<em>【猫目】</em><br>':''}${body(n,q)}</td>`;
-  return`<td${sp}>${body(n,G[n][g],G[n][g].R)}${g===64&&!st.cat&&G[n][65].it===2058?'<br><span class="yami">(CE⇒闇猫目)</span>':''}</td>`};
+  if(q&&(q.g===g||(!st.cat&&q.g===65&&g===64)))return`<td${sp} class="r${hue(q.it)}" data-i="${i}"><i>${i+1}</i>${q.g===65&&g===64?'<em>【猫目】</em><br>':''}${body(n,q)}</td>`;
+  const ce=g===64&&!st.cat&&G[n][65].it===2058;return`<td${sp} class="${ce?'hD':hue(G[n][g].it)}">${body(n,G[n][g],G[n][g].R)}${ce?'<br><span class="yami">(CE⇒闇猫目)</span>':''}</td>`};
  let h='';if(st.half){const k=cs.length+1;h=`<tr id="n0"><th rowspan="2">A1</th>${cs.map(g=>cell(0,g)).join('')}<td colspan="${k}"></td></tr>`;
   for(let n=1;n<E();n++)h+=`<tr id="n${n}">${n%2?'':`<th rowspan="2">${ad(n)}</th>`}${cs.map(g=>cell(n,g)).join('')}${n%2?`<th rowspan="2">${ad(n)}</th>`:''}</tr>`;
   h+=`<tr><td colspan="${k}"></td></tr>`}
@@ -226,7 +233,7 @@ function mark(){const d=Math.min(rec.log.length,path.length),H=halt(d);stop=H.at
  const lim=rec.lim?.some(x=>x!==null),lf=left(),kk=[(k[64]||0)+(k[65]||0),k[62]||0,k[63]||0];
  $('tix').textContent=busy?'':(lim?(S0?'止まるまでに使う枚数／手持ち: ':'この先で使う枚数／手持ち: '):'残りに必要な枚数（1回1枚）: ')+TN.map((x,i)=>`${x} ${kk[i]}${lim?'／'+(lf[i]??'上限なし'):''}${i?'':`（うち猫目 ${k[65]||0}）`}`).join('、');
  const run=st.mode==='run',Z=S0?path[stop]:null,why=S0?`${TN[H.r]}チケットが${H.last<0?'0枚で':`${H.last+1}回目で0枚になり`}、${stop+1}回目（${ad(Z.n)}の${GN[Z.g]}）で必要になります。`:'';
- $('sure').hidden=busy||!lim&&!run;$('sure').textContent=['この枚数で見つかった最良のルートです。もっと良いルートが残っている可能性があります。','闇猫目の数とビタンC＋トレレの合計は、この枚数での最大です。それより下の順位は、わずかに改善できる可能性があります。','この枚数での最適ルートです。'][flag];
+ $('sure').hidden=busy||!lim&&!run;$('sure').textContent=['この枚数で見つかった最良のルートです。もっと良いルートが残っている可能性があります。',`闇猫目の数と${{sum:'ビタンC＋トレレの合計',C:'ビタンCの数',T:'トレレの数'}[st.pri]}は、この枚数での最大です。それより下の順位は、わずかに改善できる可能性があります。`,'この枚数での最適ルートです。'][flag];
  if(run)$('sure').textContent=S0?(stop?`最優先ルートは${stop}回目で止まります。`:'最優先ルートは1回も引けません。')+why:lim?'最優先ルートを最後まで引けます。':'枚数を入れて「更新」を押すと、最優先ルートのどこで止まるかが出ます。';
  const q=d<stop?path[d]:null;$('did').disabled=!q;$('undo').disabled=!d;$('dt').hidden=!q;$('undo').disabled=!d||busy;
  $('next').innerHTML=q?`<small>${d+1}回目・${ad(q.n)}</small><b>${GN[q.g]}</b> → ${nm(q.it)}${q.c>2?`<small>${N[q.first]}がかぶって再抽選。次は${ad(q.n+q.c)}</small>`:''}`:busy?'<b>最適ルートを計算中…</b><small>枚数によっては数十秒かかります</small>':S0?`<b>ここで停止</b><small>${TN[H.r]}チケットがありません。${stop+1}回目・${ad(Z.n)}は ${GN[Z.g]} → ${N[Z.it]} です。枚数を足して「更新」を押すと続きを引けます。</small>`:d?'<b>ルートをすべて引き終えました</b>':'<b>この枚数で取れる対象はありません</b>';
@@ -254,12 +261,12 @@ $('f').onsubmit=e=>{e.preventDefault();const s=$('seed').value.trim(),r=+$('rows
  if(!Number.isInteger(r)||r<10||r>900)return say('行数は10〜900で入れてください。');
  if(tk.some(x=>!/^\d{0,5}$/.test(x)))return say('チケットの枚数は0以上の整数で入れてください。上限がなければ空欄にします。');
  st={...st,seed:+s,rows:r,prev:$('prev').value};rec=mem.logs[id()]??={log:[],base:[0]};
- const old=st.mode;st.mode=$('mode').value;
- const u=used(rec.log),nl=tk.every(x=>x==='')?null:tk.map((x,i)=>x===''?null:+x+u[i]);const ch=JSON.stringify(nl)!==JSON.stringify(rec.lim??null);if(ch||old!==st.mode){rec.lim=nl;if((st.mode==='opt'||old!==st.mode)&&rec.log.length&&rec.base.at(-1)!==rec.log.length)rec.base.push(rec.log.length)}
+ const old=st.mode+st.pri;st.mode=$('mode').value;st.pri=$('pri').value;const now=st.mode+st.pri;
+ const u=used(rec.log),nl=tk.every(x=>x==='')?null:tk.map((x,i)=>x===''?null:+x+u[i]);const ch=JSON.stringify(nl)!==JSON.stringify(rec.lim??null);if(ch||old!==now){rec.lim=nl;if((st.mode==='opt'||old!==now)&&rec.log.length&&rec.base.at(-1)!==rec.log.length)rec.base.push(rec.log.length)}
  save();build();say('')};
 function start(d){if(d?.st){st={...st,...d.st};mem.logs[id()]=d.rec}
- $('seed').value=d?.f?.[0]??st.seed;$('rows').value=d?.f?.[1]??st.rows;$('prev').value=d?.f?.[2]??st.prev;build();fill();$('mode').value=d?.f?.[6]??st.mode;d?.f?.slice(3,6).forEach((x,i)=>{$('k'+i).value=x});if(rec.log.length)go(Math.min(rec.log.length,path.length-1))}
-const hot=window.claude?.hot;hot?.snapshot?.(()=>({st,rec,f:['seed','rows','prev','k0','k1','k2','mode'].map(i=>$(i).value)}));
+ $('seed').value=d?.f?.[0]??st.seed;$('rows').value=d?.f?.[1]??st.rows;$('prev').value=d?.f?.[2]??st.prev;build();fill();$('mode').value=d?.f?.[6]??st.mode;$('pri').value=d?.f?.[7]??st.pri;d?.f?.slice(3,6).forEach((x,i)=>{$('k'+i).value=x});if(rec.log.length)go(Math.min(rec.log.length,path.length-1))}
+const hot=window.claude?.hot;hot?.snapshot?.(()=>({st,rec,f:['seed','rows','prev','k0','k1','k2','mode','pri'].map(i=>$(i).value)}));
 hot?.ready?hot.ready(start):start(hot?.data??{});
 }</script>
 </body></html>
