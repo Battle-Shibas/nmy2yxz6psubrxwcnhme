@@ -38,7 +38,7 @@ form .go{grid-column:span 6}
 #cnt{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:4px 10px;margin:0 0 8px;padding:0;list-style:none;font-size:13px}#cnt li{white-space:nowrap}
 #cnt b{font-size:20px;line-height:1.2;font-variant-numeric:tabular-nums}#cnt span{display:block}
 #tix,#sure{margin:0 0 8px;font-size:13px;line-height:1.45}#tix{color:var(--sub)}
-.tools{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;margin-bottom:10px}.tools button{font-size:14px;padding:4px 6px}#cut{grid-column:span 2}
+.tools{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;margin-bottom:10px}.tools button{font-size:14px;padding:4px 6px}.ft{display:flex;flex-wrap:wrap;gap:4px 8px;align-items:center;justify-content:space-between;margin-top:4px}#dt{flex:1 1 130px}#dt[open]{flex-basis:100%}#yami{grid-column:span 2}#cut,#jump{min-height:40px;padding:4px 8px;font-size:13px;flex:none}#dt[open]~#jump{margin-left:auto}
 #guide{font-size:14px;margin-bottom:10px}#guide summary{padding:8px 0}#guide dl{margin:4px 0;display:grid;grid-template-columns:auto minmax(0,1fr);gap:6px 10px}#guide dt{font-weight:700}#guide dd{margin:0}
 #bar{position:fixed;inset:auto 0 0 0;z-index:4;background:var(--bg);border-top:2px solid var(--ink);padding:8px 14px calc(6px + env(safe-area-inset-bottom,0px))}
 .nx{display:flex;gap:8px 12px;align-items:center}
@@ -54,7 +54,7 @@ main{padding-bottom:210px}
 aside{position:sticky;top:0;height:100vh;height:100dvh;overflow:hidden auto;padding:12px 14px;border-right:1px solid var(--line)}
 #bar{position:sticky;inset:0 auto auto;border:2px solid var(--ink);border-radius:8px;padding:10px 12px 6px;margin-bottom:12px;box-shadow:0 0 0 12px var(--bg)}
 .nx{flex-direction:column;align-items:stretch}#next{font-size:20px;min-height:54px;flex:none}.bt #did{flex:1}
-#after{white-space:normal}
+#after{white-space:normal}#dt{flex-basis:100%}#jump,#cut{flex:1 1 auto}
 main{padding-bottom:24px}}
 </style>
 <div id="app">
@@ -65,7 +65,7 @@ main{padding-bottom:24px}}
 <div id="toast" hidden><span id="msg" role="status"></span><button id="back" type="button">元に戻す</button></div>
 <div class="nx"><p id="next" aria-live="polite"></p><div class="bt"><button id="undo" type="button">戻す</button><button id="did" type="button" class="go">引いた</button></div></div>
 <p id="after"></p>
-<details id="dt"><summary>別のガチャを引いてしまったとき</summary><div id="alt"></div></details>
+<div class="ft"><details id="dt"><summary>別のガチャを引いた</summary><div id="alt"></div></details><button id="jump" type="button">現在地へ</button><button id="cut" type="button">次を1行目にする</button></div>
 </section>
 <details id="set"><summary id="sum"></summary>
 <form id="f" novalidate>
@@ -82,7 +82,7 @@ main{padding-bottom:24px}}
 <button class="go">更新</button>
 </form></details>
 <div id="info"><ul id="cnt"></ul><p id="sure" hidden></p><p id="tix"></p></div>
-<div class="tools"><button id="cut" type="button">次に引くマスを1行目にする</button><button id="jump" type="button">現在地へ</button><button id="yami" type="button">次の闇猫目へ</button><button id="half" type="button"></button><button id="cat" type="button"></button><button id="xl" type="button">Excelに出力</button><button id="reset" type="button">全部戻す</button></div>
+<div class="tools"><button id="yami" type="button">次の闇猫目へ</button><button id="half" type="button"></button><button id="cat" type="button"></button><button id="xl" type="button">Excelに出力</button><button id="reset" type="button">全部戻す</button></div>
 <details id="guide"><summary>表の見方</summary><dl>
 <dt><span class="key" style="box-shadow:inset 0 0 0 2px var(--edge)">12</span></dt><dd>青枠と番号が付いたマスを引きます。数字は引く順番です。</dd>
 <dt><span class="key" style="background:var(--now)">濃い黄</span></dt><dd>黒枠と合わせて、次に引くマスを示します。引いたマスは灰色になります。</dd>
@@ -93,7 +93,7 @@ main{padding-bottom:24px}}
 <dt>RB7)</dt><dd>再抽選で着いたマスで、さらに同じものが出たときの結果です。</dd>
 <dt>(CE⇒闇猫目)</dt><dd>そのマスで猫目ガチャを引くと、闇猫目が出ます。</dd>
 <dt>マスを押す</dt><dd>そこまで引いたことになります。間違えたら「元に戻す」を押してください。</dd>
-<dt>1行目にする</dt><dd>引いたところまでを反映し、次に引くマスをA1にして表を作り直します。</dd>
+<dt>次を1行目にする</dt><dd>引いたところまでを反映し、次に引くマスをA1にして表を作り直します。</dd>
 </dl></details>
 </aside>
 <style>
