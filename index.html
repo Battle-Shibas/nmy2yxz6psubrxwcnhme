@@ -6,10 +6,10 @@
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <style>
 /* 設計: 幅1000px以上は左に操作パネル、右に表。それ未満は1列で、操作は画面下に固定。
-   ルート=青枠＋番号札、当たり=塗り色、次=黄、引いた=灰。Track AとBは色つき番号列を持つ別々の表に見せる */
+   ルート=青枠＋番号札（塗りなし）、出るもの=塗り色、次=黄、引いた=灰。Track AとBは色つき番号列を持つ別々の表に見せる */
 :root{color-scheme:light dark;--bg:light-dark(#fff,#15181c);--ink:light-dark(#2b2b2b,#e6e8ea);--sub:light-dark(#565d64,#a9b1b9);--line:light-dark(#d9dde0,#343a41);--head:light-dark(#eceeef,#23282e);--panel:light-dark(#eceff1,#1d2227);
---a:light-dark(#dcefff,#173247);--b:light-dark(#fde0e9,#472535);--route:light-dark(#b9e6fb,#14506d);--edge:light-dark(#0b6fb0,#5cc0f5);--done:light-dark(#d5d8db,#30353b);--now:light-dark(#ffe45c,#7a6200);--stop:light-dark(#2b2b2b,#f0f0f0);--stopt:light-dark(#fff,#1b1b1b);
---hd:light-dark(#dfc3f5,#54307a);--ht:light-dark(#ffdcae,#6b4312);--hc:light-dark(#ffd3da,#6b2436);--blue:light-dark(#0062cc,#74b9ff);--green:light-dark(#1b5e20,#86d08b);--dark:light-dark(#7a1fa2,#dda2f5);--red:light-dark(#c00f1a,#ffb0aa);
+--a:light-dark(#dcefff,#173247);--b:light-dark(#fde0e9,#472535);--edge:light-dark(#0b6fb0,#5cc0f5);--done:light-dark(#d5d8db,#30353b);--now:light-dark(#ffe45c,#7a6200);--stop:light-dark(#2b2b2b,#f0f0f0);--stopt:light-dark(#fff,#1b1b1b);
+--hy:light-dark(#fffbe0,#2b2817);--hb:light-dark(#edf3ff,#1b2738);--hg:light-dark(#ebf6ea,#1b2c1f);--hd:light-dark(#dfc3f5,#54307a);--ht:light-dark(#ffdcae,#6b4312);--hc:light-dark(#ffd3da,#6b2436);--blue:light-dark(#0062cc,#74b9ff);--green:light-dark(#1b5e20,#86d08b);--dark:light-dark(#7a1fa2,#dda2f5);--red:light-dark(#c00f1a,#ffb0aa);
 --field:light-dark(#fff8d6,#37321c);--fb:light-dark(#6b7076,#b3ab88);--warn:light-dark(#ffe9c2,#4d3410);--btn:#0b5a94}
 :root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
 *{box-sizing:border-box;min-width:0}[hidden]{display:none!important}
@@ -84,9 +84,11 @@ main{padding-bottom:24px}}
 <div id="info"><ul id="cnt"></ul><p id="sure" hidden></p><p id="tix"></p></div>
 <div class="tools"><button id="jump" type="button">現在地へ</button><button id="yami" type="button">次の闇猫目へ</button><button id="half" type="button"></button><button id="cat" type="button"></button><button id="xl" type="button">Excelに出力</button><button id="reset" type="button">全部戻す</button></div>
 <details id="guide"><summary>表の見方</summary><dl>
-<dt><span class="key" style="background:var(--route);box-shadow:inset 0 0 0 2px var(--edge)">12</span></dt><dd>引くマスです。数字は引く順番です。</dd>
-<dt><span class="key" style="background:var(--now)">黄色</span></dt><dd>次に引くマスです。引いたマスは灰色になります。</dd>
+<dt><span class="key" style="box-shadow:inset 0 0 0 2px var(--edge)">12</span></dt><dd>青枠と番号が付いたマスを引きます。数字は引く順番です。</dd>
+<dt><span class="key" style="background:var(--now)">濃い黄</span></dt><dd>黒枠と合わせて、次に引くマスを示します。引いたマスは灰色になります。</dd>
 <dt><span class="key" style="background:var(--hd)">紫</span><br><span class="key" style="background:var(--hc)">ピンク</span><br><span class="key" style="background:var(--ht)">橙</span></dt><dd>闇猫目、ビタンC、トレレが出るマスです。青枠がなければ、ルートでは引きません。</dd>
+<dt><span class="key blue" style="background:var(--hb)">淡い青</span><br><span class="key green" style="background:var(--hg)">淡い緑</span></dt><dd>にゃんこ+の青字アイテムと、福引の「ちび〜」が出るマスです。</dd>
+<dt><span class="key bold" style="background:var(--hy)">淡い黄</span></dt><dd>ビタンA、ビタンBが出るマスです。ルートの優先対象ではありません。</dd>
 <dt>B7) 10万XP</dt><dd>前回と同じものが出たときは、再抽選で10万XPが出て、次はB7から引きます。青枠のマスは、実際の順番で引いた結果です。</dd>
 <dt>RB7)</dt><dd>再抽選で着いたマスで、さらに同じものが出たときの結果です。</dd>
 <dt>(CE⇒闇猫目)</dt><dd>そのマスで猫目ガチャを引くと、闇猫目が出ます。</dd>
@@ -111,17 +113,17 @@ td.fl{border-right:0;background:none}
 .half tbody tr{height:27px}
 tr,.li{scroll-margin:130px 0 220px}
 td.hD,.li.hD{background:var(--hd)}td.hT,.li.hT{background:var(--ht)}td.hC,.li.hC{background:var(--hc)}
-td.r{box-shadow:inset 0 0 0 3px var(--edge);cursor:pointer}td.r:not(.hD,.hT,.hC){background:var(--route)}
+td.r{box-shadow:inset 0 0 0 3px var(--edge);cursor:pointer}td.hY,.li.hY{background:var(--hy)}td.hB,.li.hB{background:var(--hb)}td.hG,.li.hG{background:var(--hg)}
 .r i{font-style:normal;font-size:12px;font-weight:700;font-variant-numeric:tabular-nums;display:block;width:fit-content;margin:0 auto 1px;padding:0 6px;border-radius:3px;background:var(--edge);color:light-dark(#fff,#0c1a24)}
 .r em{font-style:normal;font-weight:700}
 main .r.d{background:var(--done);color:var(--sub);box-shadow:none}.r.d *{color:inherit}.r.d i{background:none}
-main .r.x{box-shadow:none;outline:2px dashed var(--edge);outline-offset:-3px;cursor:default}main .r.x:not(.hD,.hT,.hC){background:transparent}.r.x i{background:none;color:inherit}
+main .r.x{box-shadow:none;outline:2px dashed var(--edge);outline-offset:-3px;cursor:default}.r.x i{background:none;color:inherit}
 main .r.s{background:var(--stop);color:var(--stopt);box-shadow:none;cursor:default}.r.s *{color:inherit}.r.s i{background:none}.r.s i::before{content:"ここで停止 "}
 main .r.n{background:var(--now);box-shadow:none;outline:3px solid var(--ink);outline-offset:-3px}
 #ls{max-width:760px;padding:4px 8px}
 .li{display:grid;grid-template-columns:52px 48px 84px minmax(0,1fr);gap:0 8px;align-items:center;min-height:44px;padding:4px 8px;border-bottom:1px solid var(--line);cursor:pointer}
 .li i{margin:0}.li small{grid-column:4;font-size:13px;color:var(--sub)}.li.s i::before{content:""}.li.s::after{content:"ここで停止";grid-column:4;font-size:14px;font-weight:700}.li.s small,.li.n small{color:inherit}.li .ad{font-size:14px;color:inherit}
-main .li.x{outline:0;opacity:.7}main .li.x:not(.hD,.hT,.hC){background:none}
+main .li.x{outline:0;opacity:.7}
 @media(max-width:560px){table{font-size:11px}.no{width:33px}tbody th{padding-inline:0;white-space:nowrap}col.gp{width:6px}.seg button,#up{padding-inline:9px}td.r i{font-size:10px}#cond{font-size:12px}.cd{gap:6px}}
 @media(min-width:1000px){
 #cond,#up{display:none}.lg{display:block;flex:1}.sd{display:flex;gap:8px;align-items:center;flex:none;white-space:nowrap;padding-right:10px;margin-right:2px;border-right:1px solid var(--line)}.sd b{font-size:16px;font-variant-numeric:tabular-nums}.sd .pv{min-height:36px;padding:3px 10px;font-size:13px}form .pv{display:none}.cd{padding:8px 0 6px}
@@ -131,7 +133,7 @@ tr,.li{scroll-margin:120px 0 40px}
 #ls{max-width:900px}.li{grid-template-columns:60px 56px 110px 170px minmax(0,1fr);min-height:38px}.li small,.li.s::after{grid-column:5}}
 </style>
 <main>
-<div id="top"><div class="cd"><p id="cond"></p><div class="sd"><span>初期SEED <b id="sv"></b></span><button class="pv" type="button">1回分手前のSEEDへ</button></div><div class="lg"><span class="key" style="background:var(--now)">次に引く</span><span class="key" style="background:var(--route);box-shadow:inset 0 0 0 2px var(--edge)">ルート</span><span class="key" style="background:var(--done)">引いた</span><span class="key" style="background:var(--hd)">闇猫目</span><span class="key" style="background:var(--hc)">ビタンC</span><span class="key" style="background:var(--ht)">トレレ</span><span class="key" id="ks" style="background:var(--stop);color:var(--stopt)" hidden>ここで停止</span><span class="key" id="kx" style="outline:2px dashed var(--edge);outline-offset:-2px" hidden>停止した先</span></div><div class="seg" role="group" aria-label="表示の切り替え"><button id="vt" type="button">表</button><button id="vl" type="button">順番</button></div><button id="up" type="button">設定</button></div>
+<div id="top"><div class="cd"><p id="cond"></p><div class="sd"><span>初期SEED <b id="sv"></b></span><button class="pv" type="button">1回分手前のSEEDへ</button></div><div class="lg"><span class="key" style="background:var(--now)">次に引く</span><span class="key" style="box-shadow:inset 0 0 0 2px var(--edge)">ルート</span><span class="key" style="background:var(--done)">引いた</span><span class="key" style="background:var(--hd)">闇猫目</span><span class="key" style="background:var(--hc)">ビタンC</span><span class="key" style="background:var(--ht)">トレレ</span><span class="key blue" style="background:var(--hb)">青字</span><span class="key green" style="background:var(--hg)">緑字</span><span class="key bold" style="background:var(--hy)">ビタンA・B</span><span class="key" id="ks" style="background:var(--stop);color:var(--stopt)" hidden>ここで停止</span><span class="key" id="kx" style="outline:2px dashed var(--edge);outline-offset:-2px" hidden>停止した先</span></div><div class="seg" role="group" aria-label="表示の切り替え"><button id="vt" type="button">表</button><button id="vl" type="button">順番</button></div><button id="up" type="button">設定</button></div>
 <div id="hs"><table><colgroup></colgroup><thead id="th"></thead></table></div></div>
 <div id="wrap"><table><colgroup></colgroup><tbody id="tb"></tbody></table></div>
 <div id="ls" hidden></div>
@@ -260,7 +262,8 @@ let st={seed:123,rows:500,prev:'',cat:false,half:true,mode:'run',pri:'sum',view:
 const id=()=>st.seed+'|'+st.prev,E=()=>st.rows*2;
 const save=()=>{mem.st=st;try{localStorage.setItem(KEY,JSON.stringify(mem))}catch{}};
 const cls={D:'yami',C:'hit',T:'hit',B:'blue',G:'green'};
-const hue=i=>/[DTC]/.test(kind(i))?' h'+kind(i):'';
+const vab=i=>+i===2055||+i===2056;
+const hue=i=>vab(i)?' hY':/[DTCBG]/.test(kind(i))?' h'+kind(i):'';
 const nm=i=>{const c=cls[kind(i)]||(i===2055||i===2056?'bold':'');return c?`<span class="${c}">${N[i]}</span>`:N[i]};
 const body=(n,r,R)=>r.c>2?`${nm(r.first)}<br>${R?'R':''}${ad(n+r.c)}) ${nm(r.it)}`:nm(r.it);
 $('prev').innerHTML='<option value="">わからない・かぶりなし</option>'+Object.keys(N).filter(i=>GS.some(g=>P[g][1][g===64?0:1].includes(+i))).map(i=>`<option value="${i}">${N[i]}${i==='2078'?'（福引G）':''}</option>`).join('');
@@ -348,7 +351,7 @@ $('half').onclick=()=>flip('half',!st.half);$('cat').onclick=()=>flip('cat',!st.
 $('up').onclick=()=>{$('set').open=true;$('set').scrollIntoView({block:'start'})};
 {const a=$('hs'),b=$('wrap'),y=(p,q)=>p.onscroll=()=>{if(q.scrollLeft!==p.scrollLeft)q.scrollLeft=p.scrollLeft};y(a,b);y(b,a)}
 // 画面の状態をExcelの3シート（ルート・表・集計）にする
-function toExcel(){const g1='thin C9CDD1',box={L:g1,R:g1,T:g1,B:g1},C={D:'7A1FA2',C:'C00F1A',T:'C00F1A',B:'0062CC',G:'1B5E20'},FL={D:'DFC3F5',T:'FFDCAE',C:'FFD3DA',B:'E3F0FC',G:'E4F3E5'},KN={D:'闇猫目',C:'ビタンC',T:'トレレ',B:'青字',G:'緑字','':''};
+function toExcel(){const g1='thin C9CDD1',box={L:g1,R:g1,T:g1,B:g1},C={D:'7A1FA2',C:'C00F1A',T:'C00F1A',B:'0062CC',G:'1B5E20'},FL={D:'DFC3F5',T:'FFDCAE',C:'FFD3DA',B:'EDF3FF',G:'EBF6EA'},KN={D:'闇猫目',C:'ビタンC',T:'トレレ',B:'青字',G:'緑字','':''};
  const d=Math.min(rec.log.length,path.length),cut=stop<path.length,opt=i=>$(i).selectedOptions[0].textContent,sel=(i,v)=>[...$(i).options].find(o=>o.value===String(v))?.textContent??'',hd=(v,o={})=>({v,s:{...box,b:1,fill:'EEEEEE',al:'center',...o}}),run=i=>{const k=kind(i);return[N[i],C[k],k||i===2055||i===2056?1:0]};
  const cond=`SEED ${st.seed}　${st.rows}行　優先順位: ${sel('pri',st.pri)}　決め方: ${sel('mode',st.mode)}`;
  // ルート
@@ -358,7 +361,7 @@ function toExcel(){const g1='thin C9CDD1',box={L:g1,R:g1,T:g1,B:g1},C={D:'7A1FA2
   [{v:'使い方',s:{b:1}},,{v:'上から順に引き、引いたらA列で「済」を選びます。結果が「出るもの」と違ったら、そこで止めてください。'}],[{v:'条件',s:{b:1}},,{v:cond}],[],
   ['済','No.','番地','ガチャ','出るもの','区分','次の番地','備考','引いた後のSEED'].map(x=>hd(x))];
  path.forEach((q,i)=>{const k=kind(q.it),off=i>=stop,s={...box,al:'center',...(off?{color:'8A9096'}:{})},m=k&&!off?{...s,color:C[k],b:1,fill:FL[k]}:s;
-  R.push([{v:i<d?'済':'',s:{...s,...(off?{}:{fill:'FFF8D6'})}},{v:i+1,s},{v:ad(q.n),s},{v:GN[q.g],s},{v:N[q.it],s:m},{v:KN[k],s:m},{v:ad(q.n+q.c),s},{v:[off?(i===stop?'ここで停止（チケット不足）':'停止した先'):'',q.c>2?`${N[q.first]}がかぶって再抽選`:''].filter(Boolean).join('。'),s:{...s,al:'left'}},{v:S[q.n+q.c],s}])});
+  R.push([{v:i<d?'済':'',s:{...s,...(off?{}:{fill:'FFF8D6'})}},{v:i+1,s},{v:ad(q.n),s},{v:GN[q.g],s},{v:N[q.it],s:vab(q.it)&&!off?{...s,b:1,fill:'FFFBE0'}:m},{v:KN[k],s:m},{v:ad(q.n+q.c),s},{v:[off?(i===stop?'ここで停止（チケット不足）':'停止した先'):'',q.c>2?`${N[q.first]}がかぶって再抽選`:''].filter(Boolean).join('。'),s:{...s,al:'left'}},{v:S[q.n+q.c],s}])});
  const s1={name:'ルート',cols:[6,7,9,12,16,10,11,40,17],rows:R,freeze:h,head:h,filter:path.length?`A${h}:I${z}`:'',done:stop?{ref:`A${h+1}:I${e}`,dv:`A${h+1}:A${e}`,f:`$A${h+1}="済"`}:null};
  // 表
  const cs=st.cat?[64,62,63,65]:[64,62,63],w=cs.length,G=grid(E()),half=st.half,W0=2*w+3,bx=w+2,rows=[],mg=[],put=(y,x,c)=>{(rows[y]??={c:Array(W0)}).c[x]=c};
@@ -368,8 +371,8 @@ function toExcel(){const g1='thin C9CDD1',box={L:g1,R:g1,T:g1,B:g1},C={D:'7A1FA2
  for(const t of[0,1])cs.forEach((g,j)=>put(2,(t?bx:0)+1+j,hd(GN[g],{fill:t?'FDE0E9':'DCEFFF'})));
  const ln=[],cell=(n,g,j)=>{const i=map.get(n),q=i===undefined?null:path[i],on=q&&(q.g===g||!st.cat&&q.g===65&&g===64);let v=[],s={...box,al:'center',wrap:1,sz:9},L=1;const add=(r,R)=>{if(r.c>2){L++;v.push(run(r.first),[`\n${R?'R':''}${ad(n+r.c)}) `],run(r.it))}else v.push(run(r.it))};
   if(on){const b=i<d?'medium 8A9096':i>=stop?'mediumDashed 0B6FB0':'medium 0B6FB0',k=kind(q.it);v.push([`${i===stop?'ここで停止 ':''}${i+1}\n`,'0B6FB0',1]);L++;if(q.g===65&&g===64){v.push(['【猫目】\n','2B2B2B',1]);L++}add(q);
-   s={...s,L:b,R:b,T:b,B:b,fill:i<d?'D5D8DB':i===d&&i<stop?'FFE45C':/[DTC]/.test(k)?FL[k]:i<stop?'B9E6FB':undefined}}
-  else{const r=G[n][g],k=kind(r.it),ce=g===64&&!st.cat&&G[n][65].it===2058;add(r,r.R);if(ce){v.push(['\n(CE⇒闇猫目)',C.D,1]);L++}s.fill=ce?FL.D:/[DTC]/.test(k)?FL[k]:undefined}
+   s={...s,L:b,R:b,T:b,B:b,fill:i<d?'D5D8DB':i===d&&i<stop?'FFE45C':vab(q.it)?'FFFBE0':FL[k]}}
+  else{const r=G[n][g],k=kind(r.it),ce=g===64&&!st.cat&&G[n][65].it===2058;add(r,r.R);if(ce){v.push(['\n(CE⇒闇猫目)',C.D,1]);L++}s.fill=ce?FL.D:vab(r.it)?'FFFBE0':FL[k]}
   ln[n]=Math.max(ln[n]||0,L);return{v,s}};
  const top=3;for(let n=0;n<E();n++){const y=half?top+n:top+(n>>1),y2=half?y+1:y,x=(n%2?bx:0)+1;cs.forEach((g,j)=>span(y,x+j,y2,x+j,cell(n,g,j)));span(y,x-1,y2,x-1,hd(ad(n),{fill:n%2?'FDE0E9':'DCEFFF'}))}
  for(let y=top;y<rows.length;y++){const a=half?[y-top,y-top-1]:[2*(y-top),2*(y-top)+1];rows[y].h=Math.max(...a.map(n=>(ln[n]||1)*13+5))/(half?2:1)}
