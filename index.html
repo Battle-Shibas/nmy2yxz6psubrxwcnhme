@@ -15,8 +15,16 @@
 *{box-sizing:border-box;min-width:0}[hidden]{display:none!important}
 body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 -apple-system,"Helvetica Neue",Arial,"Hiragino Kaku Gothic ProN","Hiragino Sans",Meiryo,sans-serif;overflow-x:clip}
 button,input,select{font:inherit;font-size:16px;color:inherit}
-button{min-height:44px;padding:6px 14px;border:1px solid var(--line);border-radius:6px;background:var(--head);cursor:pointer}button:disabled{opacity:.45;cursor:default}
+button{min-height:44px;padding:6px 14px;border:1px solid var(--line);border-radius:6px;background:var(--head);cursor:pointer}
 .go{background:var(--btn);border-color:var(--btn);color:#fff;font-weight:700}
+/* ボタン: 水色=移動・位置、黄橙=戻す、白=表示の切り替え、緑=出力、赤=全部戻す、点線=押せない */
+button:not(.go){--f:light-dark(#fff,#15181c);--e:light-dark(#6b7076,#8b939b);--t:var(--ink);background:var(--f);border:1.5px solid var(--e);color:var(--t);font-weight:700}
+#jump,#cut,#yami,button.pv,#alt button{--f:light-dark(#dcebf8,#1b3a52);--e:light-dark(#0b5a94,#74bdf0);--t:light-dark(#0a4a7a,#b5dcf8)}
+#undo,#back,#revert{--f:light-dark(#ffedcc,#4a3512);--e:light-dark(#b87503,#e6ab4a);--t:light-dark(#6b4300,#ffd894)}
+#xl{--f:light-dark(#ddf1e0,#1d3a22);--e:light-dark(#2e7d32,#74c47a);--t:light-dark(#1b5e20,#a9e0ad)}
+#reset{--f:light-dark(#fde3e0,#4a1d18);--e:light-dark(#b3261e,#ff9d92);--t:light-dark(#b3261e,#ffb0aa)}
+button:hover:not(:disabled){filter:brightness(.95)}
+button:disabled,button.go:disabled{background:transparent;border:1px dashed light-dark(#a9b0b6,#565e66);color:light-dark(#6f777e,#959da5);font-weight:400;cursor:default}
 :focus-visible{outline:3px solid var(--blue);outline-offset:1px}
 .blue{color:var(--blue);font-weight:700}.green{color:var(--green);font-weight:700}.hit{color:var(--red);font-weight:700}.bold{font-weight:700}.yami{color:var(--dark);font-weight:700}
 .key{display:inline-block;padding:1px 8px;border-radius:3px;margin:0 4px 3px 0;font-size:13px;color:var(--ink);white-space:nowrap}
@@ -47,7 +55,7 @@ form .go{grid-column:span 6}
 #after{margin:4px 0 0;font-size:13px;color:var(--sub);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 #dt summary{font-size:13px;padding:5px 0;color:var(--sub)}#alt{display:flex;flex-wrap:wrap;gap:6px;padding-bottom:4px}#alt button{font-size:14px}
 #toast,#dirty{display:flex;flex-wrap:wrap;gap:6px 10px;align-items:center;margin-bottom:8px;padding:6px 10px;border-radius:6px;background:var(--panel);font-size:14px;line-height:1.4}#dirty{background:var(--warn)}
-#toast span,#dirty span{flex:1 1 150px}#toast button,#dirty button{min-height:40px;padding:4px 12px;font-size:14px;background:var(--bg)}#dirty .go{background:var(--btn)}
+#toast span,#dirty span{flex:1 1 150px}#toast button,#dirty button{min-height:40px;padding:4px 12px;font-size:14px}
 main{padding-bottom:210px}
 @media(min-width:1000px){
 #app{display:grid;grid-template-columns:336px minmax(0,1fr);gap:0 16px;padding-right:16px}
@@ -99,8 +107,8 @@ main{padding-bottom:24px}}
 <style>
 #top{position:sticky;top:0;z-index:2;background:var(--bg)}
 .cd{display:flex;gap:8px;align-items:center;justify-content:space-between;padding:5px 8px;font-size:13px;line-height:1.35}
-#cond{margin:0;flex:1}#cond b{font-size:14px}.lg,.sd{display:none}form .pv{grid-column:span 6;background:var(--bg);font-size:14px}
-.seg{display:flex;flex:none}.seg button{min-height:40px;padding:4px 12px;font-size:14px;border-radius:6px 0 0 6px}.seg button+button{border-left:0;border-radius:0 6px 6px 0}.seg [aria-pressed=true]{background:var(--btn);border-color:var(--btn);color:#fff;font-weight:700}
+#cond{margin:0;flex:1}#cond b{font-size:14px}.lg,.sd{display:none}form .pv{grid-column:span 6;font-size:14px}
+.seg{display:flex;flex:none}.seg button{min-height:40px;padding:4px 12px;font-size:14px;border-radius:6px 0 0 6px}.seg button+button{border-left:0;border-radius:0 6px 6px 0}.seg button[aria-pressed]{font-weight:400}.seg button[aria-pressed=true]{background:var(--btn);border-color:var(--btn);color:#fff;font-weight:700}
 #up{min-height:40px;padding:4px 10px;font-size:14px;flex:none}
 #wrap.wide,#hs.wide{overflow-x:auto}.wide table{min-width:940px}
 table{border-collapse:separate;border-spacing:0;width:100%;table-layout:fixed;font-size:13px;line-height:1.4}
