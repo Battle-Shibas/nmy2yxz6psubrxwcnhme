@@ -19,7 +19,7 @@ button{min-height:44px;padding:6px 14px;border:1px solid var(--line);border-radi
 .go{background:var(--btn);border-color:var(--btn);color:#fff;font-weight:700}
 /* ボタン: 水色=移動・位置、黄橙=戻す、白=表示の切り替え、緑=出力、赤=全部戻す、点線=押せない */
 button:not(.go){--f:light-dark(#fff,#15181c);--e:light-dark(#6b7076,#8b939b);--t:var(--ink);background:var(--f);border:1.5px solid var(--e);color:var(--t);font-weight:700}
-#jump,#cut,#yami,button.pv,#alt button{--f:light-dark(#dcebf8,#1b3a52);--e:light-dark(#0b5a94,#74bdf0);--t:light-dark(#0a4a7a,#b5dcf8)}
+#jump,#cut,#yami,button.pv,#alt button,#er{--f:light-dark(#dcebf8,#1b3a52);--e:light-dark(#0b5a94,#74bdf0);--t:light-dark(#0a4a7a,#b5dcf8)}
 #undo,#back,#revert{--f:light-dark(#ffedcc,#4a3512);--e:light-dark(#b87503,#e6ab4a);--t:light-dark(#6b4300,#ffd894)}
 #xl{--f:light-dark(#ddf1e0,#1d3a22);--e:light-dark(#2e7d32,#74c47a);--t:light-dark(#1b5e20,#a9e0ad)}
 #reset{--f:light-dark(#fde3e0,#4a1d18);--e:light-dark(#b3261e,#ff9d92);--t:light-dark(#b3261e,#ffb0aa)}
@@ -46,14 +46,14 @@ form .go{grid-column:span 6}
 #cnt{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:4px 10px;margin:0 0 8px;padding:0;list-style:none;font-size:13px}#cnt li{white-space:nowrap}
 #cnt b{font-size:20px;line-height:1.2;font-variant-numeric:tabular-nums}#cnt span{display:block}
 #tix,#sure{margin:0 0 8px;font-size:13px;line-height:1.45}#tix{color:var(--sub)}
-.tools{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;margin-bottom:10px}.tools button{font-size:14px;padding:4px 6px}.ft{display:flex;flex-wrap:wrap;gap:4px 8px;align-items:center;justify-content:space-between;margin-top:4px}#dt{flex:1 1 130px}#dt[open]{flex-basis:100%}#yami{grid-column:span 2}#cut,#jump{min-height:40px;padding:4px 8px;font-size:13px;flex:none}#dt[open]~#jump{margin-left:auto}
+.tools{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;margin-bottom:10px}.tools button{font-size:14px;padding:4px 6px}.ft{display:flex;flex-wrap:wrap;gap:4px 8px;align-items:center;justify-content:space-between;margin-top:4px}#dt{flex:1 1 130px}#dt[open]{flex-basis:100%}#cut,#jump{min-height:40px;padding:4px 8px;font-size:13px;flex:none}#dt[open]~#jump{margin-left:auto}
 #guide{font-size:14px;margin-bottom:10px}#guide summary{padding:8px 0}#guide dl{margin:4px 0;display:grid;grid-template-columns:auto minmax(0,1fr);gap:6px 10px}#guide dt{font-weight:700}#guide dd{margin:0}
 #bar{position:fixed;inset:auto 0 0 0;z-index:4;background:var(--bg);border-top:2px solid var(--ink);padding:8px 14px calc(6px + env(safe-area-inset-bottom,0px))}
 .nx{display:flex;gap:8px 12px;align-items:center}
 #next{font-size:19px;line-height:1.3;margin:0;flex:1}#next small{display:block;font-size:13px;color:var(--sub)}
 .bt{display:flex;gap:8px;flex:none}#undo{padding-inline:10px}#did{min-width:88px}
 #after{margin:4px 0 0;font-size:13px;color:var(--sub);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-#dt summary{font-size:13px;padding:5px 0;color:var(--sub)}#alt{display:flex;flex-wrap:wrap;gap:6px;padding-bottom:4px}#alt button{font-size:14px}
+#dt summary{font-size:13px;padding:5px 0;color:var(--sub)}#alt{display:flex;flex-wrap:wrap;gap:6px;padding-bottom:4px}#alt button{font-size:14px}.ev{display:flex;gap:8px;align-items:end;margin:6px 0 4px}.ev label{flex:1}
 #toast,#dirty{display:flex;flex-wrap:wrap;gap:6px 10px;align-items:center;margin-bottom:8px;padding:6px 10px;border-radius:6px;background:var(--panel);font-size:14px;line-height:1.4}#dirty{background:var(--warn)}
 #toast span,#dirty span{flex:1 1 150px}#toast button,#dirty button{min-height:40px;padding:4px 12px;font-size:14px}
 main{padding-bottom:210px}
@@ -73,7 +73,7 @@ main{padding-bottom:24px}}
 <div id="toast" hidden><span id="msg" role="status"></span><button id="back" type="button">元に戻す</button></div>
 <div class="nx"><p id="next" aria-live="polite"></p><div class="bt"><button id="undo" type="button">戻す</button><button id="did" type="button" class="go">引いた</button></div></div>
 <p id="after"></p>
-<div class="ft"><details id="dt"><summary>別のガチャを引いた</summary><div id="alt"></div></details><button id="jump" type="button">現在地へ</button><button id="cut" type="button">次を1行目にする</button></div>
+<div class="ft"><details id="dt"><summary>別のガチャを引いた</summary><div id="alt"></div><div class="ev"><label>イベントガチャで最後に出たもの<select id="ei"></select></label><button id="er" type="button">記録</button></div></details><button id="jump" type="button">現在地へ</button><button id="cut" type="button">次を1行目にする</button></div>
 </section>
 <details id="set"><summary id="sum"></summary>
 <form id="f" novalidate>
@@ -84,20 +84,24 @@ main{padding-bottom:24px}}
 <label>にゃんこ<input id="k0" inputmode="numeric" placeholder="上限なし" autocomplete="off" aria-label="にゃんこチケット"></label>
 <label>福引<input id="k1" inputmode="numeric" placeholder="上限なし" autocomplete="off" aria-label="福引チケット"></label>
 <label>福引G<input id="k2" inputmode="numeric" placeholder="上限なし" autocomplete="off" aria-label="福引Gチケット"></label>
-<p>チケットは今の手持ち枚数です。「引いた」を押すと1枚ずつ減ります。にゃんこは、にゃんこ+と猫目の両方に使います。獲得数が同じルートが複数あれば、にゃんこより福引を多く使う方を選びます。</p>
+<p>チケットは今の手持ち枚数です。「引いた」を押すと1枚ずつ減ります。にゃんこは、にゃんこガチャと猫目（またたび）に使います。獲得数が同じルートが複数あれば、にゃんこより福引を多く使う方を選びます。</p>
+<label class="h">にゃんこガチャ<select id="ny"><option value="64">にゃんこ+</option><option value="60">にゃんこ</option></select></label>
+<label class="h">開催中のガチャ<select id="fes" aria-describedby="fd"><option value="65">猫目</option><option value="66">またたび</option></select></label>
+<p id="fd"></p>
 <label class="w">優先順位<select id="pri" aria-describedby="pd"><option value="sum">標準（同数ならビタンC）</option><option value="T">トレレ優先（同数ならトレレ）</option></select><small id="pd"></small></label>
 <label class="w">ルートの決め方<select id="mode" aria-describedby="md"><option value="opt">手持ちの枚数で最適にする</option><option value="run">最優先ルートをなくなるまで引く</option></select><small id="md"></small></label>
 <button class="go">更新</button>
 </form></details>
 <div id="info"><ul id="cnt"></ul><p id="sure" hidden></p><p id="tix"></p></div>
-<div class="tools"><button id="yami" type="button">次の闇猫目へ</button><button id="half" type="button"></button><button id="cat" type="button"></button><button id="xl" type="button">Excelに出力</button><button id="reset" type="button">全部戻す</button></div>
+<div class="tools"><button id="yami" type="button">次の闇猫目へ</button><button id="half" type="button"></button><button id="cat" type="button"></button><button id="fz" type="button"></button><button id="xl" type="button">Excelに出力</button><button id="reset" type="button">全部戻す</button></div>
 <details id="guide"><summary>表の見方</summary><dl>
 <dt><span class="key" style="box-shadow:inset 0 0 0 2px var(--edge)">12</span></dt><dd>青枠と番号が付いたマスを引きます。数字は引く順番です。</dd>
 <dt><span class="key" style="background:var(--now)">濃い黄</span></dt><dd>黒枠と合わせて、次に引くマスを示します。引いたマスは灰色になります。</dd>
 <dt><span class="key" style="background:var(--hd)">紫</span><br><span class="key" style="background:var(--hc)">ピンク</span><br><span class="key" style="background:var(--ht)">橙</span></dt><dd>闇猫目、ビタンC、トレレが出るマスです。青枠がなければ、ルートでは引きません。</dd>
-<dt><span class="key blue" style="background:var(--hb)">淡い青</span><br><span class="key green" style="background:var(--hg)">淡い緑</span></dt><dd>にゃんこ+の青字アイテムと、福引の「ちび〜」が出るマスです。</dd>
+<dt><span class="key blue" style="background:var(--hb)">淡い青</span><br><span class="key green" style="background:var(--hg)">淡い緑</span></dt><dd>にゃんこガチャの青字アイテムと、福引の「ちび〜」が出るマスです。</dd>
 <dt><span class="key bold" style="background:var(--hy)">淡い黄</span></dt><dd>ビタンA、ビタンBが出るマスです。ルートの優先対象ではありません。</dd>
-<dt>B7) 10万XP</dt><dd>前回と同じものが出たときは、再抽選で10万XPが出て、次はB7から引きます。青枠のマスは、実際の順番で引いた結果です。</dd>
+<dt><s class="o">ビタンA</s><br>B7) 10万XP</dt><dd>前回もビタンAだったときは被りになり、線を引いたビタンAは出ません。代わりに太字の10万XPが出て、次はB7から引きます。別のガチャから来たときなど、被らなければビタンAが出ます。青枠のマスは、実際の順番で引いた結果です。</dd>
+<dt>被ると B2) …</dt><dd>「強制かぶりを表示」で出ます。イベントガチャなどで直前に同じものを出しておくと、この結果に変わります。</dd>
 <dt>RB7)</dt><dd>再抽選で着いたマスで、さらに同じものが出たときの結果です。</dd>
 <dt>(CE⇒闇猫目)</dt><dd>そのマスで猫目ガチャを引くと、闇猫目が出ます。</dd>
 <dt>マスを押す</dt><dd>そこまで引いたことになります。間違えたら「元に戻す」を押してください。</dd>
@@ -125,6 +129,9 @@ td.hD,.li.hD{background:var(--hd)}td.hT,.li.hT{background:var(--ht)}td.hC,.li.hC
 td.r{box-shadow:inset 0 0 0 3px var(--edge);cursor:pointer}td.hY,.li.hY{background:var(--hy)}td.hB,.li.hB{background:var(--hb)}td.hG,.li.hG{background:var(--hg)}
 .r i{font-style:normal;font-size:12px;font-weight:700;font-variant-numeric:tabular-nums;display:block;width:fit-content;margin:0 auto 1px;padding:0 6px;border-radius:3px;background:var(--edge);color:light-dark(#fff,#0c1a24)}
 .r em{font-style:normal;font-weight:700}
+.fz{display:block;font-size:.76em;line-height:1.3;color:var(--sub)}.fz *{font-weight:400}#tb .n .fz{color:inherit}
+/* 被りマス: 出ない方は薄く取り消し線、実際に出る方は太字 */
+.o{opacity:.68;font-size:.88em;text-decoration-thickness:1.5px}.o *{font-weight:400}.w{font-weight:700}
 main .r.d{background:var(--done);color:var(--sub);box-shadow:none}.r.d *{color:inherit}.r.d i{background:none}
 main .r.x{box-shadow:none;outline:2px dashed var(--edge);outline-offset:-3px;cursor:default}.r.x i{background:none;color:inherit}
 main .r.s{background:var(--stop);color:var(--stopt);box-shadow:none;cursor:default}.r.s *{color:inherit}.r.s i{background:none}.r.s i::before{content:"ここで停止 "}
@@ -153,9 +160,14 @@ tr,.li{scroll-margin:120px 0 40px}
 const P={62:[[0,7400,9500,10000,10000],[[],[313,312,311,247,246,245,211,210,209,2000,2000,2000,2003,2003,2011,2011,2011,2012,2012,2012],[2002,2004,2005],[2001],[]]],
 63:[[0,5100,8600,10000,10000],[[],[2055,2055,2055,2078,2078,2078],[2056,2056,2056,2019],[2057,2057,2057,2017],[]]],
 64:[[10000,10000,10000,10000,10000],[[0,1,2,3,4,5,6,7,8,643,1000,1001,1002,1003,1004,1005,1006,1007,1008],[],[],[],[]]],
-65:[[500,7400,9400,9900,10000],[[2010],[2011,2012,2050,2051],[2014,2052],[2053],[2058]]]};
-const GN={64:'にゃんこ+',62:'福引',63:'福引G',65:'猫目'},GS=[62,63,64,65];
-const N={0:'ネコ',1:'タンクネコ',2:'バトルネコ',3:'キモネコ',4:'ウシネコ',5:'ネコノトリ',6:'ネコフィッシュ',7:'ネコトカゲ',8:'巨神ネコ',643:'ネコ超人',1000:'砲攻撃力',1001:'砲チャージ',1002:'仕事効率',1003:'お財布',1004:'お城体力',1005:'研究力',1006:'会計力',1007:'勉強力',1008:'統率力',209:'ちびネコ',210:'ちびタンク',211:'ちびバトル',245:'ちびキモネコ',246:'ちびウシネコ',247:'ちびトリ',311:'ちびフィッシュ',312:'ちびトカゲ',313:'ちび巨神',2000:'スピダ',2001:'トレレ',2002:'ネコボン',2003:'ニャンピュ',2004:'おかめ',2005:'スニャ',2010:'5千XP',2011:'1万XP',2012:'3万XP',2014:'10万XP',2017:'100万XP',2019:'50万XP',2050:'EX猫目',2051:'レア猫目',2052:'激レア猫目',2053:'超激レア猫目',2055:'ビタンA',2056:'ビタンB',2057:'ビタンC',2058:'闇猫目',2078:'10万XP'};
+65:[[500,7400,9400,9900,10000],[[2010],[2011,2012,2050,2051],[2014,2052],[2053],[2058]]],
+60:[[10000,10000,10000,10000,10000],[[0,1,2,3,4,5,6,7,8,1000,1001,1002,1003,1004,1005,1006,1007,1008],[],[],[],[]]],
+66:[[400,2400,9400,10000,10000],[[2010],[2000,2003,2011,2012,2013,2060,2061,2062,2063,2064],[2002,2004,2005,2016,2018,2065,2066,2067,2068,2069],[2001,2015,2070],[]]]};
+const GN={60:'にゃんこ',64:'にゃんこ+',62:'福引',63:'福引G',65:'猫目',66:'またたび'},ALL=[60,62,63,64,65,66];
+// ルートで使うガチャ。猫目とまたたびは同時に開催されず、またたびに狙うものはないのでルートに入れない
+// にゃんこ+とにゃんこも、どちらか一方だけを使う
+let GS=[62,63,64,65];const fest=(f,ny)=>{GS=[62,63,+ny||64];if(f!=='66')GS.push(65)};
+const N={0:'ネコ',1:'タンクネコ',2:'バトルネコ',3:'キモネコ',4:'ウシネコ',5:'ネコノトリ',6:'ネコフィッシュ',7:'ネコトカゲ',8:'巨神ネコ',643:'ネコ超人',1000:'砲攻撃力',1001:'砲チャージ',1002:'仕事効率',1003:'お財布',1004:'お城体力',1005:'研究力',1006:'会計力',1007:'勉強力',1008:'統率力',209:'ちびネコ',210:'ちびタンク',211:'ちびバトル',245:'ちびキモネコ',246:'ちびウシネコ',247:'ちびトリ',311:'ちびフィッシュ',312:'ちびトカゲ',313:'ちび巨神',2000:'スピダ',2001:'トレレ',2002:'ネコボン',2003:'ニャンピュ',2004:'おかめ',2005:'スニャ',2010:'5千XP',2011:'1万XP',2012:'3万XP',2013:'5万XP',2015:'50万XP',2016:'10万XP',2018:'20万XP',2060:'紫マタの種',2061:'赤マタの種',2062:'青マタの種',2063:'緑マタの種',2064:'黄マタの種',2065:'紫マタの実',2066:'赤マタの実',2067:'青マタの実',2068:'緑マタの実',2069:'黄マタの実',2070:'虹マタの実',2014:'10万XP',2017:'100万XP',2019:'50万XP',2050:'EX猫目',2051:'レア猫目',2052:'激レア猫目',2053:'超激レア猫目',2055:'ビタンA',2056:'ビタンB',2057:'ビタンC',2058:'闇猫目',2078:'10万XP'};
 let S=[];
 function seeds(s,n){S=[s>>>0];for(let i=0;i<n;i++){let x=S[i];x^=x<<13;x^=x>>>17;x^=x<<15;S.push(x>>>0)}}
 function draw(n,g,last){const [th,ps]=P[g],v=S[n+1]%10000,b=th.findIndex(t=>v<t),pool=ps[b].slice();let k=n+2,first=null;
@@ -169,14 +181,14 @@ const kind=i=>i===2058?'D':i===2057?'C':i===2001?'T':i>=1000&&i<=1008?'B':i>=209
 const W={D:1e12,C:1e9+1e6,T:1e9,B:1e3,G:1,'':0};
 // sum: 合計が同じならビタンC / T: 合計が同じならトレレ
 const prio=p=>{W.C=1e9+(p==='T'?0:1e6);W.T=1e9+(p==='T'?1e6:0)};
-const RES={64:0,65:0,62:1,63:2},COST={64:1e6,65:1e6,62:-1e3,63:0};
+const RES={60:0,64:0,65:0,66:0,62:1,63:2},COST={60:1e6,64:1e6,65:1e6,62:-1e3,63:0};
 function solve(n0,last0,g0,E){const dp=Array.from({length:E+40},()=>new Map());dp[n0].set('s',{v:0,w:0,it:last0,g:g0});
  for(let n=n0;n<E;n++){for(const s of dp[n].values())for(const g of GS){const r=draw(n,g,s.it),v=s.v+W[kind(r.it)],w=s.w+COST[g]+(s.g!==null&&s.g!==g?1:0),m=dp[n+r.c],k=r.it+'_'+g,o=m.get(k);
   if(!o||v>o.v||(v===o.v&&w<o.w))m.set(k,{v,w,it:r.it,g,n,c:r.c,first:r.first,p:s})}if(n>n0)dp[n]=null}
  let b=null;for(let m=E;m<E+40;m++)for(const s of dp[m].values())if(!b||s.v>b.v||(s.v===b.v&&s.w<b.w))b=s;
  const path=[];for(let s=b;s&&s.p;s=s.p)path.push({n:s.n,g:s.g,it:s.it,c:s.c,first:s.first});return path.reverse()}
 // 表の表示（同じ列の1つ上とのかぶりを仮定）
-function grid(E){const out=[],links={},above=[{},{}];for(let n=0;n<E;n++){const o={};for(const g of GS){const a=draw(n,g,null).it,L=links[n]?.[g],R=a===L,av=R||a===above[n%2][g]?a:null,r=draw(n,g,av);if(r.c>2)(links[n+r.c]??={})[g]=r.it;above[n%2][g]=a;o[g]={...r,R:R&&r.c>2}}out.push(o)}return out}
+function grid(E){const out=[],links={},above=[{},{}];for(let n=0;n<E;n++){const o={};for(const g of ALL){const a=draw(n,g,null).it,L=links[n]?.[g],R=a===L,av=R||a===above[n%2][g]?a:null,r=draw(n,g,av);if(r.c>2)(links[n+r.c]??={})[g]=r.it;above[n%2][g]=a;o[g]={...r,R:R&&r.c>2}}out.push(o)}return out}
 // 手持ち枚数つきの最適ルート。R=[にゃんこ,福引,福引G]（null=上限なし）
 // 1) 枚数に値段をつけた緩和問題で「この先これ以上は取れない」上限を出す
 // 2) 上限が現在の最良に届かない候補を捨てながら全候補を調べる。捨て残しなく終われば最適と確定
@@ -200,7 +212,7 @@ function fixed(n0,last0,E,R,DT,cap,tick,ST=-1,best=-1){
  const ids=new Map(),st=[],byN=Array.from({length:E+40},()=>[]);
  const get=(n,last,d,s)=>{if(n<E&&!GS.some(g=>draw(n,g,last).c>2))last=null;if(n>=E)last=null;const k=n+'_'+last+'_'+d+'_'+s;let i=ids.get(k);if(i===undefined){i=st.length;ids.set(k,i);st.push({n,last,d,s,e:[]});byN[n].push(i)}return i};
  const s0=get(n0,last0,0,0);
- for(let n=n0;n<E;n++)for(const i of byN[n]){const m=new Map();for(const g of [64,65,62,63]){const r=draw(n,g,st[i].last),dd=st[i].d+(r.it===2058);ss=st[i].s+(ST>=0&&(it=>it>=1e9&&it<1e12)(W[kind(r.it)]));if(dd>DT||ST>=0&&ss>ST)continue;const to=get(n+r.c,r.it,dd,ss),v=W[kind(r.it)],k=to+'_'+RES[g],o=m.get(k);if(!o||v>o.v)m.set(k,{to,v,g,r:RES[g]})}st[i].e=[...m.values()]}
+ for(let n=n0;n<E;n++)for(const i of byN[n]){const m=new Map();for(const g of [60,64,65,62,63]){if(!GS.includes(g))continue;const r=draw(n,g,st[i].last),dd=st[i].d+(r.it===2058);ss=st[i].s+(ST>=0&&(it=>it>=1e9&&it<1e12)(W[kind(r.it)]));if(dd>DT||ST>=0&&ss>ST)continue;const to=get(n+r.c,r.it,dd,ss),v=W[kind(r.it)],k=to+'_'+RES[g],o=m.get(k);if(!o||v>o.v)m.set(k,{to,v,g,r:RES[g]})}st[i].e=[...m.values()]}
  const ord=byN.flat(),M=ord.length,h=new Float64Array(M),ch=new Int8Array(M);
  let bg=null;const take=(v,gs)=>{if(v>=floor&&v>best){best=v;bg=gs}};
  // 緩和問題を1回解く
@@ -254,7 +266,7 @@ function book(sheets){const fonts=[],fills=['<fill><patternFill patternType="non
   S.rows.forEach((r,y)=>{if(!r)return;o+=`<row r="${y+1}"${r.h?` ht="${r.h}" customHeight="1"`:''}>`;(r.c||r).forEach((c,x)=>{if(c==null)return;const a=`r="${cn(x)}${y+1}" s="${sty(c.s)}"`,v=c.v;
    if(c.f)o+=typeof v==='number'?`<c ${a}><f>${xe(c.f)}</f><v>${v}</v></c>`:`<c ${a} t="str"><f>${xe(c.f)}</f><v>${xe(v)}</v></c>`;
    else if(v===undefined||v===''||v===null)o+=`<c ${a}/>`;else if(typeof v==='number')o+=`<c ${a}><v>${v}</v></c>`;
-   else if(Array.isArray(v))o+=`<c ${a} t="inlineStr"><is>${v.map(([t,k,b])=>`<r><rPr>${b?'<b/>':''}<sz val="${c.s?.sz||10}"/>${col(k)}<rFont val="Yu Gothic"/><family val="2"/></rPr><t xml:space="preserve">${xe(t)}</t></r>`).join('')}</is></c>`;
+   else if(Array.isArray(v))o+=`<c ${a} t="inlineStr"><is>${v.map(([t,k,b,x])=>`<r><rPr>${b?'<b/>':''}${x?'<strike/>':''}<sz val="${c.s?.sz||10}"/>${col(k)}<rFont val="Yu Gothic"/><family val="2"/></rPr><t xml:space="preserve">${xe(t)}</t></r>`).join('')}</is></c>`;
    else o+=`<c ${a} t="inlineStr"><is><t xml:space="preserve">${xe(v)}</t></is></c>`});o+='</row>'});
   o+='</sheetData>'+(S.filter?`<autoFilter ref="${S.filter}"/>`:'')+(S.merge?.length?`<mergeCells count="${S.merge.length}">${S.merge.map(m=>`<mergeCell ref="${m}"/>`).join('')}</mergeCells>`:'');
   if(S.done)o+=`<conditionalFormatting sqref="${S.done.ref}"><cfRule type="expression" dxfId="0" priority="1"><formula>${xe(S.done.f)}</formula></cfRule></conditionalFormatting><dataValidations count="1"><dataValidation type="list" allowBlank="1" showErrorMessage="1" errorTitle="入力" error="「済」を選ぶか、空欄にしてください。" sqref="${S.done.dv}"><formula1>"済"</formula1></dataValidation></dataValidations>`;
@@ -272,55 +284,61 @@ function book(sheets){const fonts=[],fills=['<fill><patternFill patternType="non
 const $=i=>document.getElementById(i),KEY='nroute-v1';
 let mem={},first=true;try{mem=JSON.parse(localStorage.getItem(KEY))||{}}catch{}
 mem.logs??={};first=!mem.st;
-let st={seed:123,rows:500,prev:'',cat:false,half:true,mode:'run',pri:'sum',view:matchMedia('(max-width:600px)').matches?'list':'table',...(mem.st||{})},rec,path=[],map=new Map();
+let st={seed:123,rows:500,prev:'',cat:false,half:true,mode:'run',pri:'sum',fes:'65',ny:'64',fz:false,view:matchMedia('(max-width:600px)').matches?'list':'table',...(mem.st||{})},rec,path=[],map=new Map();
 if(st.pri!=='T')st.pri='sum';
 const id=()=>st.seed+'|'+st.prev,E=()=>st.rows*2;
+const getRec=()=>{const r=mem.logs[id()]??={log:[],base:[0]};r.ev??={};return r};
 const save=()=>{mem.st=st;try{localStorage.setItem(KEY,JSON.stringify(mem))}catch{}};
 const cls={D:'yami',C:'hit',T:'hit',B:'blue',G:'green'};
+// 強制かぶり: もし直前と被ったら、何が出て次はどこか
+const forced=(n,g,r)=>{if(!st.fz||r.c>2)return'';const f=draw(n,g,r.it);return f.c>2?`<small class="fz">被ると ${ad(n+f.c)}) ${nm(f.it)}</small>`:''};
 const vab=i=>+i===2055||+i===2056;
 const hue=i=>vab(i)?' hY':/[DTCBG]/.test(kind(i))?' h'+kind(i):'';
 const nm=i=>{const c=cls[kind(i)]||(i===2055||i===2056?'bold':'');return c?`<span class="${c}">${N[i]}</span>`:N[i]};
-const body=(n,r,R)=>r.c>2?`${nm(r.first)}<br>${R?'R':''}${ad(n+r.c)}) ${nm(r.it)}`:nm(r.it);
-$('prev').innerHTML='<option value="">わからない・かぶりなし</option>'+Object.keys(N).filter(i=>GS.some(g=>P[g][1][g===64?0:1].includes(+i))).map(i=>`<option value="${i}">${N[i]}${i==='2078'?'（福引G）':''}</option>`).join('');
+const body=(n,r,R)=>r.c>2?`<s class="o">${nm(r.first)}</s><br>${R?'R':''}${ad(n+r.c)}) <span class="w">${nm(r.it)}</span>`:nm(r.it);
+$('prev').innerHTML='<option value="">わからない・かぶりなし</option>'+Object.keys(N).filter(i=>ALL.some(g=>P[g][1][g===64?0:1].includes(+i))).map(i=>`<option value="${i}">${N[i]}${i==='2078'?'（福引G）':''}</option>`).join('');
 const TN=['にゃんこ','福引','福引G'],used=gs=>{const u=[0,0,0];for(const g of gs)u[RES[g]]++;return u};
 const left=()=>{const u=used(rec.log);return rec.lim?rec.lim.map((x,i)=>x===null?null:Math.max(0,x-u[i])):[null,null,null]};
 const fill=()=>left().forEach((x,i)=>{$('k'+i).value=x??''});
-const FS=['seed','rows','prev','k0','k1','k2','mode','pri'],vals=()=>FS.map(i=>$(i).value.trim()),applied=()=>[st.seed,st.rows,st.prev,...left().map(x=>x??''),st.mode,st.pri].map(String);
+// d回引いた時点で「直前に出たもの」
+const lastAt=d=>rec.ev[d]??(d?path[d-1].it:st.prev===''?null:+st.prev),EN=e=>e===-1?'被らないもの':N[e];
+const FS=['seed','rows','prev','k0','k1','k2','mode','pri','fes','ny'],vals=()=>FS.map(i=>$(i).value.trim()),applied=()=>[st.seed,st.rows,st.prev,...left().map(x=>x??''),st.mode,st.pri,st.fes,st.ny].map(String);
 // 入力欄が「更新」前の内容かどうか
 let dirty=false;const chk=()=>{const v=vals(),a=applied();dirty=v.some((x,i)=>x!==a[i]);$('dirty').hidden=!dirty;note();mark()};
-const note=()=>{$('md').textContent=$('mode').value==='run'?'枚数を気にせず組んだ最優先ルートをたどり、チケットが足りなくなったところで止まります。':'今の枚数で取れる数がいちばん多くなるように、ルート全体を組み直します。';
+const note=()=>{$('fd').textContent=$('fes').value==='66'?'猫目ガチャは引けないので、ルートに入れません。またたびは引いた記録だけできます。':'ルートに猫目ガチャを入れます。またたびガチャは引けません。';$('md').textContent=$('mode').value==='run'?'枚数を気にせず組んだ最優先ルートをたどり、チケットが足りなくなったところで止まります。':'今の枚数で取れる数がいちばん多くなるように、ルート全体を組み直します。';
  $('pd').textContent='闇猫目の次に、ビタンCとトレレの合計をいちばん多くします。合計が同じなら'+($('pri').value==='T'?'トレレ':'ビタンC')+'が多い方を選び、その後は青字、緑字の順です。'};
 let job=0,busy=false,wk=null,flag=2;
 // 重い計算は別スレッドで行う
 function ask(n,last,R,done){wk?.terminate();wk=null;const me=++job,fin=r=>{if(me===job){wk=null;done(r)}},here=()=>setTimeout(()=>me===job&&fin(limited(n,last,E(),R)),30);
- try{const u=URL.createObjectURL(new Blob([$('core').textContent+';onmessage=e=>{const [s,n,l,E,R,p]=e.data;prio(p);seeds(s,E+80);postMessage(limited(n,l,E,R))}'],{type:'text/javascript'}));
-  wk=new Worker(u);wk.onmessage=e=>{wk?.terminate();fin(e.data)};wk.onerror=()=>{wk=null;here()};wk.postMessage([st.seed,n,last,E(),R,st.pri])}catch{here()}}
+ try{const u=URL.createObjectURL(new Blob([$('core').textContent+';onmessage=e=>{const [s,n,l,E,R,p,q,y]=e.data;prio(p);fest(q,y);seeds(s,E+80);postMessage(limited(n,l,E,R))}'],{type:'text/javascript'}));
+  wk=new Worker(u);wk.onmessage=e=>{wk?.terminate();fin(e.data)};wk.onerror=()=>{wk=null;here()};wk.postMessage([st.seed,n,last,E(),R,st.pri,st.fes,st.ny])}catch{here()}}
 function build(after){ // 引いた記録の続きに最適ルートをつなぐ
- prio(st.pri);job++;wk?.terminate();wk=null;busy=false;
- seeds(st.seed,E()+80);rec=mem.logs[id()]??={log:[],base:[0]};
+ prio(st.pri);fest(st.fes,st.ny);job++;wk?.terminate();wk=null;busy=false;
+ seeds(st.seed,E()+80);rec=getRec();
  const b=rec.base.at(-1),head=[];let n=0,last=st.prev===''?null:+st.prev,g=null;
- for(const x of rec.log.slice(0,b)){if(n>=E())break;const r=draw(n,x,last);head.push({n,g:x,...r});n+=r.c;last=r.it;g=x}
+ for(let i=0;i<b;i++){if(n>=E())break;const x=rec.log[i],e=rec.ev[i];if(e!=null)last=e;const r=draw(n,x,last);head.push({n,g:x,...r,ev:e});n+=r.c;last=r.it;g=x}
+ const eb=rec.ev[b];if(eb!=null)last=eb;
  const show=()=>{map=new Map(path.map((q,i)=>[q.n,i]));table();mark();after?.()};
- const join=(tail,f)=>{flag=f;path=[...head,...tail];
+ const join=(tail,f)=>{flag=f;if(eb!=null&&tail[0])tail[0].ev=eb;path=[...head,...tail];
   // 計画と実際に引いた記録が食い違うときは、記録を優先して続きから組み直す
   if(rec.log.some((x,i)=>i<path.length&&path[i].g!==x)||(rec.lim&&rec.log.length>path.length)){if(b<rec.log.length){rec.base.push(rec.log.length);save();return build(after)}}
   show()};
  if(n>=E())return join([],2);
  if(st.mode==='run'||!rec.lim||rec.lim.every(x=>x===null))return join(solve(n,last,g,E()),2);
- const u=used(rec.log.slice(0,b)),L=rec.lim.map((x,i)=>x===null?null:Math.max(0,x-u[i])),key=JSON.stringify([st.rows,L,rec.log.slice(0,b),st.pri,'v2']);
+ const u=used(rec.log.slice(0,b)),L=rec.lim.map((x,i)=>x===null?null:Math.max(0,x-u[i])),key=JSON.stringify([st.rows,L,rec.log.slice(0,b),st.pri,'v3',last,st.fes,st.ny]);
  if(rec.plan?.k===key){const tail=[];let m=n,z=last;for(const x of rec.plan.g){const r=draw(m,x,z);tail.push({n:m,g:x,...r});m+=r.c;z=r.it}return join(tail,rec.plan.f)}
  busy=true;path=head;show();const r0=rec;
  ask(n,last,L,r=>{busy=false;const f=r.proven?2:r.ub<(Math.floor(r.v/1e9)+1)*1e9-1?1:0;r0.plan={k:key,g:r.path.map(q=>q.g),f};save();join(r.path,f)})}
 function table(){const L=st.view==='list';$('vt').setAttribute('aria-pressed',!L);$('vl').setAttribute('aria-pressed',L);$('hs').hidden=$('wrap').hidden=L;$('ls').hidden=!L;$('half').disabled=$('cat').disabled=L;
- $('half').textContent=st.half?'段をそろえる':'Bを半段ずらす';$('cat').textContent=st.cat?'猫目の列を隠す':'猫目の列を表示';
- if(L){$('tb').innerHTML='';$('ls').innerHTML=path.map((q,i)=>`<div class="li r${hue(q.it)}" data-i="${i}"><i>${i+1}</i><span class="ad">${ad(q.n)}</span><b>${GN[q.g]}</b><span>${nm(q.it)}</span>${q.c>2?`<small>${N[q.first]}がかぶって再抽選。次は${ad(q.n+q.c)}</small>`:''}</div>`).join('');return}
- $('ls').innerHTML='';const cs=st.cat?[64,62,63,65]:[64,62,63],w=cs.length,G=grid(E());
+ $('half').textContent=st.half?'段をそろえる':'Bを半段ずらす';$('cat').textContent=GN[st.fes]+(st.cat?'の列を隠す':'の列を表示');$('fz').disabled=L;$('fz').setAttribute('aria-pressed',st.fz);$('fz').textContent=st.fz?'強制かぶりを隠す':'強制かぶりを表示';
+ if(L){$('tb').innerHTML='';$('ls').innerHTML=path.map((q,i)=>`<div class="li r${hue(q.it)}" data-i="${i}"><i>${i+1}</i><span class="ad">${ad(q.n)}</span><b>${GN[q.g]}</b><span>${nm(q.it)}</span>${q.c>2||q.ev!=null?`<small>${q.ev!=null?`直前にイベントガチャで${EN(q.ev)}。`:''}${q.c>2?`${N[q.first]}がかぶって再抽選。次は${ad(q.n+q.c)}`:''}</small>`:''}</div>`).join('');return}
+ $('ls').innerHTML='';const xc=st.cat?+st.fes:0,NY=+st.ny,cs=xc?[NY,62,63,xc]:[NY,62,63],w=cs.length,G=grid(E());
  $('wrap').className=(st.cat?'wide ':'')+(st.half?'half':'');$('hs').className=st.cat?'wide':'';for(const c of document.querySelectorAll('colgroup'))c.innerHTML=('<col class="no">'+'<col>'.repeat(w)+'<col class="gp">').repeat(2).replace(/<col class="gp">$/,'');
  const hd=(c,s)=>`<th class="${c} f" rowspan="2">No.</th><th class="${c} l" colspan="${w}">Track ${s}</th>`,sub=c=>cs.map(g=>`<th class="${c}">${GN[g]}</th>`).join('');
  $('th').innerHTML=`<tr>${hd('a','A')}<th class="gp" rowspan="2"></th>${hd('b','B')}</tr><tr>${sub('a')}${sub('b')}</tr>`;
  const sp=st.half?' rowspan="2"':'',cell=(n,g)=>{const i=map.get(n),q=i===undefined?null:path[i];
-  if(q&&(q.g===g||(!st.cat&&q.g===65&&g===64)))return`<td${sp} class="r${hue(q.it)}" data-i="${i}"><i>${i+1}</i>${q.g===65&&g===64?'<em>【猫目】</em><br class="in">':''}${body(n,q)}</td>`;
-  const ce=g===64&&!st.cat&&G[n][65].it===2058;return`<td${sp} class="${ce?'hD':hue(G[n][g].it)}">${body(n,G[n][g],G[n][g].R)}${ce?'<br><span class="yami">(CE⇒闇猫目)</span>':''}</td>`},
+  if(q&&(q.g===g||(g===NY&&!cs.includes(q.g))))return`<td${sp} class="r${hue(q.it)}" data-i="${i}"><i>${i+1}</i>${q.g!==g?`<em>【${GN[q.g]}】</em><br class="in">`:''}${body(n,q)}${forced(n,q.g,q)}</td>`;
+  const ce=g===NY&&!st.cat&&st.fes==='65'&&G[n][65].it===2058;return`<td${sp} class="${ce?'hD':hue(G[n][g].it)}">${body(n,G[n][g],G[n][g].R)}${forced(n,g,G[n][g])}${ce?'<br><span class="yami">(CE⇒闇猫目)</span>':''}</td>`},
   side=n=>`<th${sp} class="${n%2?'b':'a'} f">${ad(n)}</th>${cs.map(g=>cell(n,g)).join('')}`,gap=r=>`<td class="gp" rowspan="${r}"></td>`,fl=`<td class="fl" colspan="${w+1}"></td>`;
  let h='';if(st.half){h=`<tr id="n0">${side(0)}${gap(E()+1)}${fl}</tr>`;for(let n=1;n<E();n++)h+=`<tr id="n${n}">${side(n)}</tr>`;h+=`<tr>${fl}</tr>`}
  else for(let r=0;r<st.rows;r++)h+=`<tr id="n${2*r}">${side(2*r)}${r?'':gap(st.rows)}${side(2*r+1)}</tr>`;$('tb').innerHTML=h}
@@ -332,31 +350,36 @@ function mark(){const d=Math.min(rec.log.length,path.length),H=halt(d);stop=H.at
  for(const c of document.querySelectorAll('main [data-i]')){const i=+c.dataset.i;c.classList.toggle('d',i<d);c.classList.toggle('n',i===d&&i<stop);c.classList.toggle('s',S0&&i===stop);c.classList.toggle('x',i>stop)}
  const t={},h={},k={};path.slice(0,stop).forEach((q,i)=>{const x=kind(q.it);t[x]=(t[x]||0)+1;if(i<d)h[x]=(h[x]||0)+1;else k[q.g]=(k[q.g]||0)+1});
  $('cnt').innerHTML=[['D','闇猫目'],['C','ビタンC'],['T','トレレ'],['B','青字'],['G','緑字']].map(([x,l])=>`<li><span class="${cls[x]}">${l}</span><b>${h[x]||0}</b> / ${t[x]||0}</li>`).join('')+`<li><span>引いた回数</span><b>${d}</b> / ${stop}</li>`;
- const lf0=left(),pn={sum:'標準',T:'トレレ優先'}[st.pri]+'・'+(st.mode==='run'?'なくなるまで':'手持ちで最適'),tk=rec.lim?.some(x=>x!==null)?`残り: ${TN.map((x,i)=>x+' '+(lf0[i]??'∞')).join('・')}`:`${st.rows}行・枚数の上限なし`;
+ const lf0=left(),pn={sum:'標準',T:'トレレ優先'}[st.pri]+'・'+(st.mode==='run'?'なくなるまで':'手持ちで最適')+(st.fes==='66'?'・またたび開催中':'')+(st.ny==='60'?'・にゃんこ':''),tk=rec.lim?.some(x=>x!==null)?`残り: ${TN.map((x,i)=>x+' '+(lf0[i]??'∞')).join('・')}`:`${st.rows}行・枚数の上限なし`;
  $('sv').textContent=st.seed;for(const b of document.querySelectorAll('.pv'))b.disabled=busy||dirty;$('cond').innerHTML=`<b>SEED ${st.seed}</b><br>${pn}<br>${tk}`;$('sum').innerHTML=`<b>設定　SEED ${st.seed}</b><br>${pn}・${tk}`;$('xl').disabled=busy;$('cut').disabled=busy||dirty||!d;
- const lim=rec.lim?.some(x=>x!==null),lf=left(),kk=[(k[64]||0)+(k[65]||0),k[62]||0,k[63]||0];
+ const lim=rec.lim?.some(x=>x!==null),lf=left(),kk=[(k[60]||0)+(k[64]||0)+(k[65]||0),k[62]||0,k[63]||0];
  $('tix').textContent=busy?'':(lim?(S0?'止まるまでに使う枚数／手持ち: ':'この先で使う枚数／手持ち: '):'残りに必要な枚数（1回1枚）: ')+TN.map((x,i)=>`${x} ${kk[i]}${lim?'／'+(lf[i]??'上限なし'):''}${i?'':`（うち猫目 ${k[65]||0}）`}`).join('、');
  const run=st.mode==='run',Z=S0?path[stop]:null,why=S0?`${TN[H.r]}チケットが${H.last<0?'0枚で':`${H.last+1}回目で0枚になり`}、${stop+1}回目（${ad(Z.n)}の${GN[Z.g]}）で必要になります。`:'';
  $('sure').hidden=busy||!lim&&!run;$('sure').textContent=['この枚数で見つかった最良のルートです。もっと良いルートが残っている可能性があります。',`闇猫目の数とビタンC＋トレレの合計は、この枚数での最大です。それより下の順位は、わずかに改善できる可能性があります。`,'この枚数での最適ルートです。'][flag];
  if(run)$('sure').textContent=S0?(stop?`最優先ルートは${stop}回目で止まります。`:'最優先ルートは1回も引けません。')+why:lim?'最優先ルートを最後まで引けます。':'設定で枚数を入れると、最優先ルートのどこで止まるかが出ます。';
- const q=d<stop?path[d]:null;$('did').disabled=!q||dirty;$('dt').hidden=!q;$('undo').disabled=!d||busy||dirty;
- $('next').innerHTML=q?`<small>${d+1}回目・${ad(q.n)}</small><b>${GN[q.g]}</b> → ${nm(q.it)}${q.c>2?`<small>${N[q.first]}がかぶって再抽選。次は${ad(q.n+q.c)}</small>`:''}`:busy?'<b>最適ルートを計算中…</b><small>枚数によっては数十秒かかります</small>':S0?`<b>ここで停止</b><small>${TN[H.r]}チケットがありません。${stop+1}回目・${ad(Z.n)}は ${GN[Z.g]} → ${N[Z.it]} です。設定で枚数を増やすと続きを引けます。</small>`:d?'<b>ルートをすべて引き終えました</b>':'<b>この枚数で取れる対象はありません</b>';
+ const q=d<stop?path[d]:null;$('did').disabled=!q||dirty;$('dt').hidden=!q;$('undo').disabled=!d&&rec.ev[0]==null||busy||dirty;
+ $('next').innerHTML=q?`<small>${d+1}回目・${ad(q.n)}${rec.ev[d]!=null?`・直前にイベントガチャで${EN(rec.ev[d])}`:''}</small><b>${GN[q.g]}</b> → ${nm(q.it)}${q.c>2?`<small>${N[q.first]}がかぶって再抽選。次は${ad(q.n+q.c)}</small>`:''}`:busy?'<b>最適ルートを計算中…</b><small>枚数によっては数十秒かかります</small>':S0?`<b>ここで停止</b><small>${TN[H.r]}チケットがありません。${stop+1}回目・${ad(Z.n)}は ${GN[Z.g]} → ${N[Z.it]} です。設定で枚数を増やすと続きを引けます。</small>`:d?'<b>ルートをすべて引き終えました</b>':'<b>この枚数で取れる対象はありません</b>';
  $('after').textContent=q?'この後: '+path.slice(d+1,Math.min(d+6,stop)).map(x=>GN[x.g]+' '+N[x.it]).join(' ／ ')+(S0&&stop<=d+5?' ／ ここで停止':''):'';
- const last=d?path[d-1].it:st.prev===''?null:+st.prev;
- $('alt').innerHTML=q?GS.filter(g=>g!==q.g).map(g=>`<button type="button" id="alt${g}" data-g="${g}">${GN[g]}を引いて${N[draw(q.n,g,last).it]}が出た</button>`).join(''):'';}
+ const last=lastAt(d),can=[...GS.filter(g=>g<65),+st.fes];
+ if(q){const hit={};for(const g of can)(hit[draw(q.n,g,null).it]??=[]).push(GN[g]);const keepv=$('ei').value;$('ei').innerHTML=EI.map(i=>`<option value="${i}">${i<0?'そのほか（被らない）':N[i]+(i===2078?'（福引Gと同じ）':'')}${hit[i]?` → 次の${hit[i].join('・')}が被る`:''}</option>`).join('');$('ei').value=keepv||String(EI[0])}
+ $('alt').innerHTML=q?can.filter(g=>g!==q.g).map(g=>`<button type="button" id="alt${g}" data-g="${g}">${GN[g]}を引いて${N[draw(q.n,g,last).it]}が出た</button>`).join(''):'';}
 const el=i=>st.view==='list'?$('ls').children[i]:$('n'+(st.half?path[i].n:path[i].n-path[i].n%2));
 const go=(i,b='center')=>{if(path[i])el(i).scrollIntoView({block:b})};
 const seen=()=>go(rec.log.length,'nearest');
 // 知らせは操作する場所（固定バー）に出す。snapを渡すと「元に戻す」が付く
 let snap=null;const say=(t,s=null)=>{snap=s;$('msg').textContent=t;$('toast').hidden=!t;$('back').hidden=!s};
 const keep=()=>({id:id(),rec:JSON.stringify(rec)});
-const lock=()=>busy||dirty;
-function setTo(k){const old=rec.base.length;if(k>rec.log.length)rec.log=path.slice(0,k).map(q=>q.g);else rec.log.length=k;
+const lock=()=>busy||dirty,evAt=()=>rec.ev[rec.log.length]!=null;
+// イベントガチャで出るレアは福引と同じもの（XPは福引Gや猫目とも共通）
+const EI=[2000,2003,2011,2012,2078,209,210,211,245,246,247,311,312,313,-1];
+function setTo(k){const old=rec.base.length;if(k>rec.log.length)rec.log=path.slice(0,k).map(q=>q.g);else rec.log.length=k;for(const i in rec.ev)if(+i>k)delete rec.ev[i];
  while(rec.base.length>1&&rec.base.at(-1)>k)rec.base.pop();save();fill();rec.base.length!==old?build():mark()}
 $('did').onclick=()=>{if(lock())return;say('');setTo(rec.log.length+1);seen()};
-$('undo').onclick=()=>{if(lock()||!rec.log.length)return;say('');setTo(rec.log.length-1);seen()};
+$('undo').onclick=()=>{if(lock()||!rec.log.length&&!evAt())return;if(evAt()){delete rec.ev[rec.log.length];if(rec.base.length>1&&rec.base.at(-1)===rec.log.length)rec.base.pop();save();build(seen);return say('イベントガチャの記録を取り消しました。')}say('');setTo(rec.log.length-1);seen()};
 $('back').onclick=()=>{if(!snap||dirty)return;const s=snap;if(s.st)st={...st,...JSON.parse(s.st)};mem.logs[s.id]=JSON.parse(s.rec);save();say('元に戻しました。');if(s.id===id()){build(seen);load();chk()}};
 $('alt').onclick=e=>{const g=+e.target.dataset?.g;if(!g||lock())return;const s=keep();rec.log.push(g);rec.base.push(rec.log.length);{const u=used(rec.log);rec.lim=rec.lim?.map((x,i)=>x===null?null:Math.max(x,u[i]))}save();fill();$('dt').open=false;const k=rec.log.length;build(seen);say(`${k}回目に${GN[g]}を引いた続きから、ルートを計算し直しました。`,s)};
+$('er').onclick=()=>{if(lock())return;const s=keep(),k=rec.log.length,i=+$('ei').value;if(!evAt())rec.base.push(k);rec.ev[k]=i;save();$('dt').open=false;build(seen);say(`イベントガチャで${EN(i)}が出たものとして、続きのルートを計算し直しました。`,s)};
+$('fz').onclick=()=>flip('fz',!st.fz);
 document.querySelector('main').onclick=e=>{const c=e.target.closest('[data-i]');if(!c||busy)return;if(dirty)return $('apply').focus();const i=+c.dataset.i,o=rec.log.length;if(i>=stop)return;const s=keep(),k=i<o?i:i+1;setTo(k);
  k-o===1||o-k===1?say(''):say(k>o?`${o+1}〜${k}回目の${k-o}回分を、まとめて引いたことにしました。`:`${k+1}〜${o}回目の${o-k}回分を戻しました。`,s)};
 $('jump').onclick=()=>go(Math.min(rec.log.length,path.length-1));
@@ -376,18 +399,18 @@ function toExcel(){const g1='thin C9CDD1',box={L:g1,R:g1,T:g1,B:g1},C={D:'7A1FA2
   [{v:'使い方',s:{b:1}},,{v:'上から順に引き、引いたらA列で「済」を選びます。結果が「出るもの」と違ったら、そこで止めてください。'}],[{v:'条件',s:{b:1}},,{v:cond}],[],
   ['済','No.','番地','ガチャ','出るもの','区分','次の番地','備考','引いた後のSEED'].map(x=>hd(x))];
  path.forEach((q,i)=>{const k=kind(q.it),off=i>=stop,s={...box,al:'center',...(off?{color:'8A9096'}:{})},m=k&&!off?{...s,color:C[k],b:1,fill:FL[k]}:s;
-  R.push([{v:i<d?'済':'',s:{...s,...(off?{}:{fill:'FFF8D6'})}},{v:i+1,s},{v:ad(q.n),s},{v:GN[q.g],s},{v:N[q.it],s:vab(q.it)&&!off?{...s,b:1,fill:'FFFBE0'}:m},{v:KN[k],s:m},{v:ad(q.n+q.c),s},{v:[off?(i===stop?'ここで停止（チケット不足）':'停止した先'):'',q.c>2?`${N[q.first]}がかぶって再抽選`:''].filter(Boolean).join('。'),s:{...s,al:'left'}},{v:S[q.n+q.c],s}])});
+  R.push([{v:i<d?'済':'',s:{...s,...(off?{}:{fill:'FFF8D6'})}},{v:i+1,s},{v:ad(q.n),s},{v:GN[q.g],s},{v:N[q.it],s:vab(q.it)&&!off?{...s,b:1,fill:'FFFBE0'}:m},{v:KN[k],s:m},{v:ad(q.n+q.c),s},{v:[off?(i===stop?'ここで停止（チケット不足）':'停止した先'):'',q.ev!=null?`直前にイベントガチャで${EN(q.ev)}`:'',q.c>2?`${N[q.first]}がかぶって再抽選`:''].filter(Boolean).join('。'),s:{...s,al:'left'}},{v:S[q.n+q.c],s}])});
  const s1={name:'ルート',cols:[6,7,9,12,16,10,11,40,17],rows:R,freeze:h,head:h,filter:path.length?`A${h}:I${z}`:'',done:stop?{ref:`A${h+1}:I${e}`,dv:`A${h+1}:A${e}`,f:`$A${h+1}="済"`}:null};
  // 表
- const cs=st.cat?[64,62,63,65]:[64,62,63],w=cs.length,G=grid(E()),half=st.half,W0=2*w+3,bx=w+2,rows=[],mg=[],put=(y,x,c)=>{(rows[y]??={c:Array(W0)}).c[x]=c};
+ const xc=st.cat?+st.fes:0,NY=+st.ny,cs=xc?[NY,62,63,xc]:[NY,62,63],w=cs.length,G=grid(E()),half=st.half,W0=2*w+3,bx=w+2,rows=[],mg=[],put=(y,x,c)=>{(rows[y]??={c:Array(W0)}).c[x]=c};
  put(0,0,{v:cond,s:{b:1}});
  const span=(y1,x1,y2,x2,c)=>{for(let y=y1;y<=y2;y++)for(let x=x1;x<=x2;x++)put(y,x,y===y1&&x===x1?c:{s:c.s});if(y1!==y2||x1!==x2)mg.push(`${cn(x1)}${y1+1}:${cn(x2)}${y2+1}`)};
  span(1,0,2,0,hd('No.',{fill:'DCEFFF'}));span(1,1,1,w,hd('Track A',{fill:'DCEFFF'}));span(1,bx,2,bx,hd('No.',{fill:'FDE0E9'}));span(1,bx+1,1,bx+w,hd('Track B',{fill:'FDE0E9'}));
  for(const t of[0,1])cs.forEach((g,j)=>put(2,(t?bx:0)+1+j,hd(GN[g],{fill:t?'FDE0E9':'DCEFFF'})));
- const ln=[],cell=(n,g,j)=>{const i=map.get(n),q=i===undefined?null:path[i],on=q&&(q.g===g||!st.cat&&q.g===65&&g===64);let v=[],s={...box,al:'center',wrap:1,sz:9},L=1;const add=(r,R)=>{if(r.c>2){L++;v.push(run(r.first),[`\n${R?'R':''}${ad(n+r.c)}) `],run(r.it))}else v.push(run(r.it))};
-  if(on){const b=i<d?'medium 8A9096':i>=stop?'mediumDashed 0B6FB0':'medium 0B6FB0',k=kind(q.it);v.push([`${i===stop?'ここで停止 ':''}${i+1}\n`,'0B6FB0',1]);L++;if(q.g===65&&g===64){v.push(['【猫目】\n','2B2B2B',1]);L++}add(q);
+ const ln=[],cell=(n,g,j)=>{const i=map.get(n),q=i===undefined?null:path[i],on=q&&(q.g===g||g===NY&&!cs.includes(q.g)),fc=(h,r)=>{if(!st.fz||r.c>2)return;const f=draw(n,h,r.it);if(f.c>2){L++;v.push([`\n被ると ${ad(n+f.c)}) ${N[f.it]}`,'80868C',0])}};let v=[],s={...box,al:'center',wrap:1,sz:9},L=1;const add=(r,R)=>{if(r.c>2){L++;v.push([N[r.first],'80868C',0,1],[`\n${R?'R':''}${ad(n+r.c)}) `],[N[r.it],C[kind(r.it)],1])}else v.push(run(r.it))};
+  if(on){const b=i<d?'medium 8A9096':i>=stop?'mediumDashed 0B6FB0':'medium 0B6FB0',k=kind(q.it);v.push([`${i===stop?'ここで停止 ':''}${i+1}\n`,'0B6FB0',1]);L++;if(q.g!==g){v.push([`【${GN[q.g]}】\n`,'2B2B2B',1]);L++}add(q);fc(q.g,q);
    s={...s,L:b,R:b,T:b,B:b,fill:i<d?'D5D8DB':i===d&&i<stop?'FFE45C':vab(q.it)?'FFFBE0':FL[k]}}
-  else{const r=G[n][g],k=kind(r.it),ce=g===64&&!st.cat&&G[n][65].it===2058;add(r,r.R);if(ce){v.push(['\n(CE⇒闇猫目)',C.D,1]);L++}s.fill=ce?FL.D:vab(r.it)?'FFFBE0':FL[k]}
+  else{const r=G[n][g],k=kind(r.it),ce=g===NY&&!st.cat&&st.fes==='65'&&G[n][65].it===2058;add(r,r.R);fc(g,r);if(ce){v.push(['\n(CE⇒闇猫目)',C.D,1]);L++}s.fill=ce?FL.D:vab(r.it)?'FFFBE0':FL[k]}
   ln[n]=Math.max(ln[n]||0,L);return{v,s}};
  const top=3;for(let n=0;n<E();n++){const y=half?top+n:top+(n>>1),y2=half?y+1:y,x=(n%2?bx:0)+1;cs.forEach((g,j)=>span(y,x+j,y2,x+j,cell(n,g,j)));span(y,x-1,y2,x-1,hd(ad(n),{fill:n%2?'FDE0E9':'DCEFFF'}))}
  for(let y=top;y<rows.length;y++){const a=half?[y-top,y-top-1]:[2*(y-top),2*(y-top)+1];rows[y].h=Math.max(...a.map(n=>(ln[n]||1)*13+5))/(half?2:1)}
@@ -395,24 +418,24 @@ function toExcel(){const g1='thin C9CDD1',box={L:g1,R:g1,T:g1,B:g1},C={D:'7A1FA2
  const s2={name:'表',cols:[7,...Array(w).fill(17),2.5,7,...Array(w).fill(17)],rows,merge:mg,freeze:3,head:2};
  // 集計
  const kv=(a,b)=>[{v:a,s:{...box,b:1,fill:'EEEEEE'}},{v:b,s:{...box}}],num=(v,f)=>({v,f,s:{...box,al:'right'}}),lab=v=>({v,s:{...box}}),ro=c=>`'ルート'!$${c}$${h+1}:$${c}$${e}`,cnt=(f,m)=>path.slice(0,m).filter(f).length;
- const T=[kv('SEED',st.seed),kv('行数',st.rows),kv('A1の直前に出たもの',sel('prev',st.prev)),kv('優先順位',sel('pri',st.pri)),kv('ルートの決め方',sel('mode',st.mode)),kv('止まる位置',cut?`${stop}回目まで引いて停止（次は${ad(path[stop].n)}の${GN[path[stop].g]}）`:'最後まで引ける'),[],[hd('対象'),hd('ルートで取れる数'),hd('引いた分')]];
+ const T=[kv('SEED',st.seed),kv('行数',st.rows),kv('A1の直前に出たもの',sel('prev',st.prev)),kv('開催中のガチャ',sel('fes',st.fes)),kv('優先順位',sel('pri',st.pri)),kv('ルートの決め方',sel('mode',st.mode)),kv('止まる位置',cut?`${stop}回目まで引いて停止（次は${ad(path[stop].n)}の${GN[path[stop].g]}）`:'最後まで引ける'),[],[hd('対象'),hd('ルートで取れる数'),hd('引いた分')]];
  for(const k of'DCTBG')T.push([lab(KN[k]),num(cnt(q=>kind(q.it)===k,stop),stop?`COUNTIF(${ro('F')},A${T.length+1})`:''),num(cnt(q=>kind(q.it)===k,d),stop?`COUNTIFS(${ro('F')},A${T.length+1},${ro('A')},"済")`:'')]);
  T.push([],[hd('ガチャ'),hd('ルートで引く回数'),hd('引いた分')]);const y0=T.length+1;
- for(const g of[64,65,62,63])T.push([lab(GN[g]),num(cnt(q=>q.g===g,stop),stop?`COUNTIF(${ro('D')},A${T.length+1})`:''),num(cnt(q=>q.g===g,d),stop?`COUNTIFS(${ro('D')},A${T.length+1},${ro('A')},"済")`:'')]);
- T.push([lab('合計'),num(stop,`SUM(B${y0}:B${y0+3})`),num(d,`SUM(C${y0}:C${y0+3})`)],[],[hd('チケット'),hd('引く前の枚数'),hd('ルートで使う枚数'),hd('今の残り')]);
- TN.forEach((t,i)=>{const L=rec.lim?.[i]??null,y=T.length+1,a=i?`B${y0+1+i}`:`B${y0}+B${y0+1}`,b=i?`C${y0+1+i}`:`C${y0}+C${y0+1}`,u=cnt(q=>RES[q.g]===i,stop),v=cnt(q=>RES[q.g]===i,d);T.push([lab(t),L===null?{v:'上限なし',s:{...box,al:'right'}}:num(L),num(u,a),L===null?{v:'上限なし',s:{...box,al:'right'}}:num(L-v,`B${y}-(${b})`)])});
+ for(const g of[64,60,65,66,62,63])T.push([lab(GN[g]),num(cnt(q=>q.g===g,stop),stop?`COUNTIF(${ro('D')},A${T.length+1})`:''),num(cnt(q=>q.g===g,d),stop?`COUNTIFS(${ro('D')},A${T.length+1},${ro('A')},"済")`:'')]);
+ T.push([lab('合計'),num(stop,`SUM(B${y0}:B${y0+5})`),num(d,`SUM(C${y0}:C${y0+5})`)],[],[hd('チケット'),hd('引く前の枚数'),hd('ルートで使う枚数'),hd('今の残り')]);
+ TN.forEach((t,i)=>{const L=rec.lim?.[i]??null,y=T.length+1,a=i?`B${y0+3+i}`:`SUM(B${y0}:B${y0+3})`,b=i?`C${y0+3+i}`:`SUM(C${y0}:C${y0+3})`,u=cnt(q=>RES[q.g]===i,stop),v=cnt(q=>RES[q.g]===i,d);T.push([lab(t),L===null?{v:'上限なし',s:{...box,al:'right'}}:num(L),num(u,a),L===null?{v:'上限なし',s:{...box,al:'right'}}:num(L-v,`B${y}-(${b})`)])});
  return book([s1,s2,{name:'集計',cols:[22,34,18,14],rows:T}])}
 let dl=null;const getDl=()=>dl??=window.claude?.use?window.claude.use('downloads').catch(()=>null):null;getDl();
 $('xl').onclick=async()=>{const b=$('xl');b.disabled=true;try{const blob=toExcel(),name=`gacha_route_${st.seed}.xlsx`;
   if(getDl()){const d=await dl;if(!d){say('この画面ではファイルを保存できません。');return}try{await d.save({filename:name,data:blob});say('Excelファイルを保存しました。')}catch{say('保存されませんでした。もう一度押すとやり直せます。')}}
   else{const a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download=name;document.body.append(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(a.href),60000);say('Excelファイルを書き出しました。')}}finally{b.disabled=busy}};
 // 引いたところまでを反映し、次に引く位置をA1にする
-$('cut').onclick=()=>{const d=Math.min(rec.log.length,path.length);if(lock()||!d)return;const q=path[d-1],o=st.seed,sn={...keep(),st:JSON.stringify(st)},lim=rec.lim?left():null,v=String(q.it);
+$('cut').onclick=()=>{const d=Math.min(rec.log.length,path.length);if(lock()||!d)return;const q=path[d-1],o=st.seed,sn={...keep(),st:JSON.stringify(st)},lim=rec.lim?left():null,v=String(lastAt(d));
  st={...st,seed:S[q.n+q.c],prev:[...$('prev').options].some(x=>x.value===v)?v:''};mem.logs[id()]={log:[],base:[0],lim};save();build();load();chk();go(0);
  say(`${d}回分を反映し、${ad(q.n+q.c)}を1行目にしました（SEED ${o} → ${st.seed}）。`,sn)};
 $('reset').onclick=()=>{if(lock())return;if(!rec.log.length)return say('まだ1回も引いていません。');const s=keep(),n=rec.log.length;mem.logs[id()]={log:[],base:[0],lim:rec.lim};save();build();fill();go(0);say(`${n}回分の消し込みを全部戻しました。`,s)};
 $('f').oninput=$('f').onchange=chk;$('apply').onclick=()=>$('f').requestSubmit();
-const load=()=>{$('seed').value=st.seed;$('rows').value=st.rows;$('prev').value=st.prev;$('mode').value=st.mode;$('pri').value=st.pri;fill()};
+const load=()=>{$('seed').value=st.seed;$('rows').value=st.rows;$('prev').value=st.prev;$('mode').value=st.mode;$('pri').value=st.pri;$('fes').value=st.fes;$('ny').value=st.ny;fill()};
 for(const b of document.querySelectorAll('.pv'))b.onclick=()=>{if(lock())return;const o=st.seed;$('seed').value=back1(back1(o));$('prev').value='';$('f').requestSubmit();$('msg').textContent=`1回分手前のSEEDで表示しています。前のA1（SEED ${o}）は、いまのA2です。引いた記録はSEEDごとに別です。`};
 $('revert').onclick=()=>{load();chk();say('')};
 $('f').onsubmit=e=>{e.preventDefault();const s=$('seed').value.trim(),r=+$('rows').value,tk=[0,1,2].map(i=>$('k'+i).value.trim());
@@ -420,12 +443,12 @@ $('f').onsubmit=e=>{e.preventDefault();const s=$('seed').value.trim(),r=+$('rows
  if(!Number.isInteger(r)||r<10||r>900)return say('行数は10〜900で入れてください。');
  if(tk.some(x=>!/^\d{0,5}$/.test(x)))return say('チケットの枚数は0以上の整数で入れてください。上限がなければ空欄にします。');
  const was=st.seed,sn={...keep(),st:JSON.stringify(st)};
- st={...st,seed:+s,rows:r,prev:$('prev').value};rec=mem.logs[id()]??={log:[],base:[0]};
- const old=st.mode+st.pri;st.mode=$('mode').value;st.pri=$('pri').value;const now=st.mode+st.pri;
+ st={...st,seed:+s,rows:r,prev:$('prev').value};rec=getRec();
+ const old=st.mode+st.pri+st.fes+st.ny;st.mode=$('mode').value;st.pri=$('pri').value;st.fes=$('fes').value;st.ny=$('ny').value;const now=st.mode+st.pri+st.fes+st.ny;
  const u=used(rec.log),nl=tk.every(x=>x==='')?null:tk.map((x,i)=>x===''?null:+x+u[i]);const ch=JSON.stringify(nl)!==JSON.stringify(rec.lim??null);if(ch||old!==now){rec.lim=nl;if((st.mode==='opt'||old!==now)&&rec.log.length&&rec.base.at(-1)!==rec.log.length)rec.base.push(rec.log.length)}
  save();load();chk();was===st.seed?say(''):say(`SEEDを${was}から${st.seed}に変えました。引いた記録はSEEDごとに別です。`,sn);build();$('set').open=false;if(!matchMedia('(min-width:1000px)').matches)$('top').scrollIntoView()};
 function start(d){if(d?.st){st={...st,...d.st};if(st.pri!=='T')st.pri='sum';mem.logs[id()]=d.rec;first=false}
- $('set').open=d?.open??first;build();load();d?.f?.forEach((x,i)=>{$(FS[i]).value=x});if(!$('pri').value)$('pri').value='sum';chk();if(rec.log.length)go(Math.min(rec.log.length,path.length-1))}
+ $('set').open=d?.open??first;build();load();d?.f?.forEach((x,i)=>{$(FS[i]).value=x});if(!$('pri').value)$('pri').value='sum';if(!$('fes').value)$('fes').value=st.fes;if(!$('ny').value)$('ny').value=st.ny;chk();if(rec.log.length)go(Math.min(rec.log.length,path.length-1))}
 const hot=window.claude?.hot;hot?.snapshot?.(()=>({st,rec,open:$('set').open,f:FS.map(i=>$(i).value)}));
 hot?.ready?hot.ready(start):start(hot?.data??{});
 }</script>
