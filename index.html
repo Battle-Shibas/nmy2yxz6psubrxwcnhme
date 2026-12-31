@@ -19,6 +19,7 @@ button{min-height:44px;padding:6px 14px;border:1px solid var(--line);border-radi
 .go{background:var(--btn);border-color:var(--btn);color:#fff;font-weight:700}
 /* ボタン: 水色=移動・位置、黄橙=戻す、白=表示の切り替え、緑=出力、赤=全部戻す、点線=押せない */
 button:not(.go){--f:light-dark(#fff,#15181c);--e:light-dark(#6b7076,#8b939b);--t:var(--ink);background:var(--f);border:1.5px solid var(--e);color:var(--t);font-weight:700}
+#yami{grid-column:span 2}
 #jump,#cut,#yami,button.pv,#alt button,#er{--f:light-dark(#dcebf8,#1b3a52);--e:light-dark(#0b5a94,#74bdf0);--t:light-dark(#0a4a7a,#b5dcf8)}
 #undo,#back,#revert{--f:light-dark(#ffedcc,#4a3512);--e:light-dark(#b87503,#e6ab4a);--t:light-dark(#6b4300,#ffd894)}
 #xl{--f:light-dark(#ddf1e0,#1d3a22);--e:light-dark(#2e7d32,#74c47a);--t:light-dark(#1b5e20,#a9e0ad)}
@@ -52,6 +53,7 @@ form .go{grid-column:span 6}
 .nx{display:flex;gap:8px 12px;align-items:center}
 #next{font-size:19px;line-height:1.3;margin:0;flex:1}#next small{display:block;font-size:13px;color:var(--sub)}
 .bt{display:flex;gap:8px;flex:none}#undo{padding-inline:10px}#did{min-width:88px}
+#now{margin:6px 0 0;padding:4px 8px;border-radius:4px;background:var(--hd);font-size:13px;line-height:1.4}
 #after{margin:4px 0 0;font-size:13px;color:var(--sub);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 #dt summary{font-size:13px;padding:5px 0;color:var(--sub)}#alt{display:flex;flex-wrap:wrap;gap:6px;padding-bottom:4px}#alt button{font-size:14px}.ev{display:flex;gap:8px;align-items:end;margin:6px 0 4px}.ev label{flex:1}
 #toast,#dirty{display:flex;flex-wrap:wrap;gap:6px 10px;align-items:center;margin-bottom:8px;padding:6px 10px;border-radius:6px;background:var(--panel);font-size:14px;line-height:1.4}#dirty{background:var(--warn)}
@@ -72,6 +74,7 @@ main{padding-bottom:24px}}
 <div id="dirty" role="status" hidden><span>入力した内容がまだ反映されていません。</span><button id="apply" type="button" class="go">更新</button><button id="revert" type="button">取り消す</button></div>
 <div id="toast" hidden><span id="msg" role="status"></span><button id="back" type="button">元に戻す</button></div>
 <div class="nx"><p id="next" aria-live="polite"></p><div class="bt"><button id="undo" type="button">戻す</button><button id="did" type="button" class="go">引いた</button></div></div>
+<p id="now" hidden></p>
 <p id="after"></p>
 <div class="ft"><details id="dt"><summary>別のガチャを引いた</summary><div id="alt"></div><div class="ev"><label>イベントガチャで最後に出たもの<select id="ei"></select></label><button id="er" type="button">記録</button></div></details><button id="jump" type="button">現在地へ</button><button id="cut" type="button">次を1行目にする</button></div>
 </section>
@@ -93,7 +96,8 @@ main{padding-bottom:24px}}
 <button class="go">更新</button>
 </form></details>
 <div id="info"><ul id="cnt"></ul><p id="sure" hidden></p><p id="tix"></p></div>
-<div class="tools"><button id="yami" type="button">次の闇猫目へ</button><button id="half" type="button"></button><button id="cat" type="button"></button><button id="fz" type="button"></button><button id="xl" type="button">Excelに出力</button><button id="reset" type="button">全部戻す</button></div>
+<details id="hl"><summary id="hs1"></summary><div id="hb"></div></details>
+<div class="tools"><button id="yami" type="button">次の闇猫目へ</button><button id="half" type="button"></button><button id="cat" type="button"></button><button id="fz" type="button"></button><button id="hint" type="button"></button><button id="xl" type="button">Excelに出力</button><button id="reset" type="button">全部戻す</button></div>
 <details id="guide"><summary>表の見方</summary><dl>
 <dt><span class="key" style="box-shadow:inset 0 0 0 2px var(--edge)">12</span></dt><dd>青枠と番号が付いたマスを引きます。数字は引く順番です。</dd>
 <dt><span class="key" style="background:var(--now)">濃い黄</span></dt><dd>黒枠と合わせて、次に引くマスを示します。引いたマスは灰色になります。</dd>
@@ -102,6 +106,7 @@ main{padding-bottom:24px}}
 <dt><span class="key bold" style="background:var(--hy)">淡い黄</span></dt><dd>ビタンA、ビタンBが出るマスです。ルートの優先対象ではありません。</dd>
 <dt><s class="o">ビタンA</s><br>B7) 10万XP</dt><dd>前回もビタンAだったときは被りになり、線を引いたビタンAは出ません。代わりに太字の10万XPが出て、次はB7から引きます。別のガチャから来たときなど、被らなければビタンAが出ます。青枠のマスは、実際の順番で引いた結果です。</dd>
 <dt>被ると B2) …</dt><dd>「強制かぶりを表示」で出ます。イベントガチャなどで直前に同じものを出しておくと、この結果に変わります。</dd>
+<dt>★ ☆</dt><dd>そのマスを引く前に、イベントガチャで決まったものを出してわざと被らせると、取れる数が増える場所です。★は闇猫目、☆はビタンCかトレレが増えます。押すと、何を出せばよいかが出ます。</dd>
 <dt>RB7)</dt><dd>再抽選で着いたマスで、さらに同じものが出たときの結果です。</dd>
 <dt>(CE⇒闇猫目)</dt><dd>そのマスで猫目ガチャを引くと、闇猫目が出ます。</dd>
 <dt>マスを押す</dt><dd>そこまで引いたことになります。間違えたら「元に戻す」を押してください。</dd>
@@ -129,6 +134,8 @@ td.hD,.li.hD{background:var(--hd)}td.hT,.li.hT{background:var(--ht)}td.hC,.li.hC
 td.r{box-shadow:inset 0 0 0 3px var(--edge);cursor:pointer}td.hY,.li.hY{background:var(--hy)}td.hB,.li.hB{background:var(--hb)}td.hG,.li.hG{background:var(--hg)}
 .r i{font-style:normal;font-size:12px;font-weight:700;font-variant-numeric:tabular-nums;display:block;width:fit-content;margin:0 auto 1px;padding:0 6px;border-radius:3px;background:var(--edge);color:light-dark(#fff,#0c1a24)}
 .r em{font-style:normal;font-weight:700}
+button.hs{display:block;width:fit-content;max-width:100%;min-height:0;margin:1px auto 0;padding:0 5px;border:1px solid var(--red);border-radius:3px;background:var(--bg);color:var(--red);font-size:.78em;line-height:1.4;font-weight:700}button.hs.hD{border-color:var(--dark);background:var(--hd);color:var(--dark)}.li button.hs{grid-column:4;margin:2px 0;font-size:13px}
+#hl{font-size:14px;margin-bottom:10px}#hl summary{padding:6px 0;font-weight:700}#hb button.hs{margin:0 0 6px;width:100%;text-align:left;font-size:13px;padding:7px 9px}#hb p{margin:2px 0 6px;font-size:13px;color:var(--sub);line-height:1.45}
 .fz{display:block;font-size:.76em;line-height:1.3;color:var(--sub)}.fz *{font-weight:400}#tb .n .fz{color:inherit}
 /* 被りマス: 出ない方は薄く取り消し線、実際に出る方は太字 */
 .o{opacity:.68;font-size:.88em;text-decoration-thickness:1.5px}.o *{font-weight:400}.w{font-weight:700}
@@ -146,7 +153,7 @@ main .li.x{outline:0;opacity:.7}
 table{font-size:14px}.no{width:46px}.half tbody tr{height:22px}th,td{padding:2px 3px}
 td.r i{display:inline-block;margin:0 6px 0 0}td.r .in{display:none}
 tr,.li{scroll-margin:120px 0 40px}
-#ls{max-width:900px}.li{grid-template-columns:60px 56px 110px 170px minmax(0,1fr);min-height:38px}.li small,.li.s::after{grid-column:5}}
+#ls{max-width:900px}.li{grid-template-columns:60px 56px 110px 170px minmax(0,1fr);min-height:38px}.li small,.li button.hs,.li.s::after{grid-column:5}}
 </style>
 <main>
 <div id="top"><div class="cd"><p id="cond"></p><div class="sd"><span>初期SEED <b id="sv"></b></span><button class="pv" type="button">1回分手前のSEEDへ</button></div><div class="lg"><span class="key" style="background:var(--now)">次に引く</span><span class="key" style="box-shadow:inset 0 0 0 2px var(--edge)">ルート</span><span class="key" style="background:var(--done)">引いた</span><span class="key" style="background:var(--hd)">闇猫目</span><span class="key" style="background:var(--hc)">ビタンC</span><span class="key" style="background:var(--ht)">トレレ</span><span class="key blue" style="background:var(--hb)">青字</span><span class="key green" style="background:var(--hg)">緑字</span><span class="key bold" style="background:var(--hy)">ビタンA・B</span><span class="key" id="ks" style="background:var(--stop);color:var(--stopt)" hidden>ここで停止</span><span class="key" id="kx" style="outline:2px dashed var(--edge);outline-offset:-2px" hidden>停止した先</span></div><div class="seg" role="group" aria-label="表示の切り替え"><button id="vt" type="button">表</button><button id="vl" type="button">順番</button></div><button id="up" type="button">設定</button></div>
@@ -187,6 +194,16 @@ function solve(n0,last0,g0,E){const dp=Array.from({length:E+40},()=>new Map());d
   if(!o||v>o.v||(v===o.v&&w<o.w))m.set(k,{v,w,it:r.it,g,n,c:r.c,first:r.first,p:s})}if(n>n0)dp[n]=null}
  let b=null;for(let m=E;m<E+40;m++)for(const s of dp[m].values())if(!b||s.v>b.v||(s.v===b.v&&s.w<b.w))b=s;
  const path=[];for(let s=b;s&&s.p;s=s.p)path.push({n:s.n,g:s.g,it:s.it,c:s.c,first:s.first});return path.reverse()}
+// イベントガチャで直前に同じものを出し、わざと被らせると得になる場所を探す（1回だけ使う前提）
+const EV=[2000,2003,2011,2012,2078,209,210,211,245,246,247,311,312,313];
+function hintsOf(path,E,d,last0){const B=Array.from({length:E+40},()=>new Map()),val=(n,l)=>n>=E?0:B[n].get(l)??B[n].get(null);
+ if(!path.length)return[];const n0=path[Math.min(d,path.length-1)].n;
+ for(let n=E-1;n>=n0;n--){const ls=new Set([null]);for(const g of GS){const r=draw(n,g,null);if(draw(n,g,r.it).c>2)ls.add(r.it)}
+  for(const l of ls){let b=-1;for(const g of GS){const r=draw(n,g,l),v=W[kind(r.it)]+val(n+r.c,r.it);if(v>b)b=v}B[n].set(l,b)}}
+ const out=[],rest=path.map(q=>W[kind(q.it)]);for(let i=path.length-2;i>=0;i--)rest[i]+=rest[i+1];
+ for(let i=d;i<path.length;i++){const q=path[i],l=q.ev??(i?path[i-1].it:last0);let b=null;
+  for(const g of [62,63,65]){if(!GS.includes(g))continue;const a=draw(q.n,g,null).it;if(!EV.includes(a)||a===l)continue;const r=draw(q.n,g,a);if(r.c<3)continue;const gain=W[kind(r.it)]+val(q.n+r.c,r.it)-rest[i];if(gain>5e8&&(!b||gain>b.gain))b={i,n:q.n,g,a,r,gain}}
+  if(b)out.push(b)}return out}
 // 表の表示（同じ列の1つ上とのかぶりを仮定）
 function grid(E){const out=[],links={},above=[{},{}];for(let n=0;n<E;n++){const o={};for(const g of ALL){const a=draw(n,g,null).it,L=links[n]?.[g],R=a===L,av=R||a===above[n%2][g]?a:null,r=draw(n,g,av);if(r.c>2)(links[n+r.c]??={})[g]=r.it;above[n%2][g]=a;o[g]={...r,R:R&&r.c>2}}out.push(o)}return out}
 // 手持ち枚数つきの最適ルート。R=[にゃんこ,福引,福引G]（null=上限なし）
@@ -284,7 +301,7 @@ function book(sheets){const fonts=[],fills=['<fill><patternFill patternType="non
 const $=i=>document.getElementById(i),KEY='nroute-v1';
 let mem={},first=true;try{mem=JSON.parse(localStorage.getItem(KEY))||{}}catch{}
 mem.logs??={};first=!mem.st;
-let st={seed:123,rows:500,prev:'',cat:false,half:true,mode:'run',pri:'sum',fes:'65',ny:'64',fz:false,view:matchMedia('(max-width:600px)').matches?'list':'table',...(mem.st||{})},rec,path=[],map=new Map();
+let st={seed:123,rows:500,prev:'',cat:false,half:true,mode:'run',pri:'sum',fes:'65',ny:'64',fz:false,hint:true,view:matchMedia('(max-width:600px)').matches?'list':'table',...(mem.st||{})},rec,path=[],map=new Map();
 if(st.pri!=='T')st.pri='sum';
 const id=()=>st.seed+'|'+st.prev,E=()=>st.rows*2;
 const getRec=()=>{const r=mem.logs[id()]??={log:[],base:[0]};r.ev??={};return r};
@@ -318,7 +335,7 @@ function build(after){ // 引いた記録の続きに最適ルートをつなぐ
  const b=rec.base.at(-1),head=[];let n=0,last=st.prev===''?null:+st.prev,g=null;
  for(let i=0;i<b;i++){if(n>=E())break;const x=rec.log[i],e=rec.ev[i];if(e!=null)last=e;const r=draw(n,x,last);head.push({n,g:x,...r,ev:e});n+=r.c;last=r.it;g=x}
  const eb=rec.ev[b];if(eb!=null)last=eb;
- const show=()=>{map=new Map(path.map((q,i)=>[q.n,i]));table();mark();after?.()};
+ const show=()=>{map=new Map(path.map((q,i)=>[q.n,i]));hints=new Map();table();mark();after?.();findHints()};
  const join=(tail,f)=>{flag=f;if(eb!=null&&tail[0])tail[0].ev=eb;path=[...head,...tail];
   // 計画と実際に引いた記録が食い違うときは、記録を優先して続きから組み直す
   if(rec.log.some((x,i)=>i<path.length&&path[i].g!==x)||(rec.lim&&rec.log.length>path.length)){if(b<rec.log.length){rec.base.push(rec.log.length);save();return build(after)}}
@@ -329,16 +346,30 @@ function build(after){ // 引いた記録の続きに最適ルートをつなぐ
  if(rec.plan?.k===key){const tail=[];let m=n,z=last;for(const x of rec.plan.g){const r=draw(m,x,z);tail.push({n:m,g:x,...r});m+=r.c;z=r.it}return join(tail,rec.plan.f)}
  busy=true;path=head;show();const r0=rec;
  ask(n,last,L,r=>{busy=false;const f=r.proven?2:r.ub<(Math.floor(r.v/1e9)+1)*1e9-1?1:0;r0.plan={k:key,g:r.path.map(q=>q.g),f};save();join(r.path,f)})}
+// 被らせる候補: チケットで止まる位置まで含めて、実際に増える数を数える
+let hints=new Map(),hjob=0;
+const canHint=()=>st.hint&&!(st.mode==='opt'&&rec.lim?.some(x=>x!==null));
+const tally=(p,d)=>{const m=left(),c={D:0,C:0,T:0,B:0,G:0},cap=st.mode==='run';for(let i=d;i<p.length;i++){const r=RES[p[i].g];if(cap&&m[r]!==null&&m[r]--<=0)break;const k=kind(p[i].it);if(k)c[k]++}return c};
+const HT={D:'闇猫目',C:'ビタンC',T:'トレレ',B:'青字',G:'緑字'},sg=x=>(x>0?'+':'−')+Math.abs(x);
+const short=h=>['D','C','T'].filter(k=>h.d[k]>0).map(k=>HT[k]+sg(h.d[k])).join('・'),full=h=>'DCTBG'.split('').filter(k=>h.d[k]).map(k=>HT[k]+sg(h.d[k])).join('、');
+const tell=h=>`${ad(h.n)}を引く前にイベントガチャで${N[h.a]}を出しておくと、${GN[h.g]}が被って${N[h.r.it]}になり、次は${ad(h.n+h.r.c)}へ移ります。全体では ${full(h)} です。`;
+function findHints(){const me=++hjob;hints=new Map();hlist();if(busy||!canHint())return;setTimeout(()=>{if(me!==hjob)return;const d=Math.min(rec.log.length,path.length),now=tally(path,d),l0=st.prev===''?null:+st.prev;
+  for(const h of hintsOf(path,E(),d,l0)){if(h.i>=stop)continue;const p=[...path.slice(0,h.i),{n:h.n,g:h.g,...h.r},...(h.n+h.r.c<E()?solve(h.n+h.r.c,h.r.it,h.g,E()):[])],c=tally(p,d);h.d={};for(const k in c)h.d[k]=c[k]-now[k];if(h.d.D>0||h.d.D===0&&h.d.C+h.d.T>0)hints.set(h.i,h)}
+  if(hints.size)table();mark()},20)}
+const chip=(n,g,cs)=>{const h=hints.get(map.get(n));return h&&(h.g===g||g===+st.ny&&!cs.includes(h.g))?`<button type="button" class="hs${h.d.D>0?' hD':''}" data-h="${h.i}">${h.d.D>0?'★':'☆'}${short(h)}${h.g!==g?`（${GN[h.g]}）`:''}</button>`:''};
+function hlist(){const d=rec.log.length,a=[...hints.values()].filter(h=>h.i>=d&&h.i<stop).sort((x,y)=>y.d.D-x.d.D||x.i-y.i);$('hl').hidden=!st.hint;$('hs1').textContent=canHint()?`被らせる候補（${a.length}か所）`:'被らせる候補';
+ $('hb').innerHTML=!canHint()?'<p>「手持ちの枚数で最適にする」で枚数を入れているときは出せません。</p>':a.length?a.slice(0,12).map(h=>`<button type="button" class="hs${h.d.D>0?' hD':''}" data-h="${h.i}">${h.d.D>0?'★':'☆'}${ad(h.n)}の前に ${N[h.a]} → ${short(h)}</button>`).join('')+'<p>効果はどれか1つだけ使った場合です。全部は足し合わせられません。</p>':'<p>この先に大きく増える場所はありません。</p>';
+ for(const c of document.querySelectorAll('main .hs'))c.hidden=+c.dataset.h<d}
 function table(){const L=st.view==='list';$('vt').setAttribute('aria-pressed',!L);$('vl').setAttribute('aria-pressed',L);$('hs').hidden=$('wrap').hidden=L;$('ls').hidden=!L;$('half').disabled=$('cat').disabled=L;
- $('half').textContent=st.half?'段をそろえる':'Bを半段ずらす';$('cat').textContent=GN[st.fes]+(st.cat?'の列を隠す':'の列を表示');$('fz').disabled=L;$('fz').setAttribute('aria-pressed',st.fz);$('fz').textContent=st.fz?'強制かぶりを隠す':'強制かぶりを表示';
- if(L){$('tb').innerHTML='';$('ls').innerHTML=path.map((q,i)=>`<div class="li r${hue(q.it)}" data-i="${i}"><i>${i+1}</i><span class="ad">${ad(q.n)}</span><b>${GN[q.g]}</b><span>${nm(q.it)}</span>${q.c>2||q.ev!=null?`<small>${q.ev!=null?`直前にイベントガチャで${EN(q.ev)}。`:''}${q.c>2?`${N[q.first]}がかぶって再抽選。次は${ad(q.n+q.c)}`:''}</small>`:''}</div>`).join('');return}
+ $('half').textContent=st.half?'段をそろえる':'Bを半段ずらす';$('cat').textContent=GN[st.fes]+(st.cat?'の列を隠す':'の列を表示');$('hint').textContent=st.hint?'被らせ候補を隠す':'被らせ候補を表示';$('fz').disabled=L;$('fz').setAttribute('aria-pressed',st.fz);$('fz').textContent=st.fz?'強制かぶりを隠す':'強制かぶりを表示';
+ if(L){$('tb').innerHTML='';$('ls').innerHTML=path.map((q,i)=>`<div class="li r${hue(q.it)}" data-i="${i}"><i>${i+1}</i><span class="ad">${ad(q.n)}</span><b>${GN[q.g]}</b><span>${nm(q.it)}</span>${q.c>2||q.ev!=null?`<small>${q.ev!=null?`直前にイベントガチャで${EN(q.ev)}。`:''}${q.c>2?`${N[q.first]}がかぶって再抽選。次は${ad(q.n+q.c)}`:''}</small>`:''}${hints.has(i)?`<button type="button" class="hs${hints.get(i).d.D>0?' hD':''}" data-h="${i}">${hints.get(i).d.D>0?'★':'☆'}直前に${N[hints.get(i).a]} → ${short(hints.get(i))}</button>`:''}</div>`).join('');return}
  $('ls').innerHTML='';const xc=st.cat?+st.fes:0,NY=+st.ny,cs=xc?[NY,62,63,xc]:[NY,62,63],w=cs.length,G=grid(E());
  $('wrap').className=(st.cat?'wide ':'')+(st.half?'half':'');$('hs').className=st.cat?'wide':'';for(const c of document.querySelectorAll('colgroup'))c.innerHTML=('<col class="no">'+'<col>'.repeat(w)+'<col class="gp">').repeat(2).replace(/<col class="gp">$/,'');
  const hd=(c,s)=>`<th class="${c} f" rowspan="2">No.</th><th class="${c} l" colspan="${w}">Track ${s}</th>`,sub=c=>cs.map(g=>`<th class="${c}">${GN[g]}</th>`).join('');
  $('th').innerHTML=`<tr>${hd('a','A')}<th class="gp" rowspan="2"></th>${hd('b','B')}</tr><tr>${sub('a')}${sub('b')}</tr>`;
  const sp=st.half?' rowspan="2"':'',cell=(n,g)=>{const i=map.get(n),q=i===undefined?null:path[i];
-  if(q&&(q.g===g||(g===NY&&!cs.includes(q.g))))return`<td${sp} class="r${hue(q.it)}" data-i="${i}"><i>${i+1}</i>${q.g!==g?`<em>【${GN[q.g]}】</em><br class="in">`:''}${body(n,q)}${forced(n,q.g,q)}</td>`;
-  const ce=g===NY&&!st.cat&&st.fes==='65'&&G[n][65].it===2058;return`<td${sp} class="${ce?'hD':hue(G[n][g].it)}">${body(n,G[n][g],G[n][g].R)}${forced(n,g,G[n][g])}${ce?'<br><span class="yami">(CE⇒闇猫目)</span>':''}</td>`},
+  if(q&&(q.g===g||(g===NY&&!cs.includes(q.g))))return`<td${sp} class="r${hue(q.it)}" data-i="${i}"><i>${i+1}</i>${q.g!==g?`<em>【${GN[q.g]}】</em><br class="in">`:''}${body(n,q)}${forced(n,q.g,q)}${chip(n,g,cs)}</td>`;
+  const ce=g===NY&&!st.cat&&st.fes==='65'&&G[n][65].it===2058;return`<td${sp} class="${ce?'hD':hue(G[n][g].it)}">${body(n,G[n][g],G[n][g].R)}${forced(n,g,G[n][g])}${chip(n,g,cs)}${ce?'<br><span class="yami">(CE⇒闇猫目)</span>':''}</td>`},
   side=n=>`<th${sp} class="${n%2?'b':'a'} f">${ad(n)}</th>${cs.map(g=>cell(n,g)).join('')}`,gap=r=>`<td class="gp" rowspan="${r}"></td>`,fl=`<td class="fl" colspan="${w+1}"></td>`;
  let h='';if(st.half){h=`<tr id="n0">${side(0)}${gap(E()+1)}${fl}</tr>`;for(let n=1;n<E();n++)h+=`<tr id="n${n}">${side(n)}</tr>`;h+=`<tr>${fl}</tr>`}
  else for(let r=0;r<st.rows;r++)h+=`<tr id="n${2*r}">${side(2*r)}${r?'':gap(st.rows)}${side(2*r+1)}</tr>`;$('tb').innerHTML=h}
@@ -359,9 +390,10 @@ function mark(){const d=Math.min(rec.log.length,path.length),H=halt(d);stop=H.at
  if(run)$('sure').textContent=S0?(stop?`最優先ルートは${stop}回目で止まります。`:'最優先ルートは1回も引けません。')+why:lim?'最優先ルートを最後まで引けます。':'設定で枚数を入れると、最優先ルートのどこで止まるかが出ます。';
  const q=d<stop?path[d]:null;$('did').disabled=!q||dirty;$('dt').hidden=!q;$('undo').disabled=!d&&rec.ev[0]==null||busy||dirty;
  $('next').innerHTML=q?`<small>${d+1}回目・${ad(q.n)}${rec.ev[d]!=null?`・直前にイベントガチャで${EN(rec.ev[d])}`:''}</small><b>${GN[q.g]}</b> → ${nm(q.it)}${q.c>2?`<small>${N[q.first]}がかぶって再抽選。次は${ad(q.n+q.c)}</small>`:''}`:busy?'<b>最適ルートを計算中…</b><small>枚数によっては数十秒かかります</small>':S0?`<b>ここで停止</b><small>${TN[H.r]}チケットがありません。${stop+1}回目・${ad(Z.n)}は ${GN[Z.g]} → ${N[Z.it]} です。設定で枚数を増やすと続きを引けます。</small>`:d?'<b>ルートをすべて引き終えました</b>':'<b>この枚数で取れる対象はありません</b>';
+ const hn=q&&hints.get(d);hlist();$('now').hidden=!hn;if(hn)$('now').innerHTML=`${hn.d.D>0?'★':'☆'}いまイベントガチャで<b>${N[hn.a]}</b>を出すと、次の${GN[hn.g]}が被って ${full(hn)}`;
  $('after').textContent=q?'この後: '+path.slice(d+1,Math.min(d+6,stop)).map(x=>GN[x.g]+' '+N[x.it]).join(' ／ ')+(S0&&stop<=d+5?' ／ ここで停止':''):'';
  const last=lastAt(d),can=[...GS.filter(g=>g<65),+st.fes];
- if(q){const hit={};for(const g of can)(hit[draw(q.n,g,null).it]??=[]).push(GN[g]);const keepv=$('ei').value;$('ei').innerHTML=EI.map(i=>`<option value="${i}">${i<0?'そのほか（被らない）':N[i]+(i===2078?'（福引Gと同じ）':'')}${hit[i]?` → 次の${hit[i].join('・')}が被る`:''}</option>`).join('');$('ei').value=keepv||String(EI[0])}
+ if(q){const hit={};for(const g of can)(hit[draw(q.n,g,null).it]??=[]).push(GN[g]);const keepv=$('ei').value;$('ei').innerHTML=EI.map(i=>`<option value="${i}">${i<0?'そのほか（被らない）':N[i]+(i===2078?'（福引Gと同じ）':'')}${hit[i]?` → 次の${hit[i].join('・')}が被る`:''}</option>`).join('');$('ei').value=hints.get(d)?String(hints.get(d).a):keepv||String(EI[0])}
  $('alt').innerHTML=q?can.filter(g=>g!==q.g).map(g=>`<button type="button" id="alt${g}" data-g="${g}">${GN[g]}を引いて${N[draw(q.n,g,last).it]}が出た</button>`).join(''):'';}
 const el=i=>st.view==='list'?$('ls').children[i]:$('n'+(st.half?path[i].n:path[i].n-path[i].n%2));
 const go=(i,b='center')=>{if(path[i])el(i).scrollIntoView({block:b})};
@@ -380,7 +412,10 @@ $('back').onclick=()=>{if(!snap||dirty)return;const s=snap;if(s.st)st={...st,...
 $('alt').onclick=e=>{const g=+e.target.dataset?.g;if(!g||lock())return;const s=keep();rec.log.push(g);rec.base.push(rec.log.length);{const u=used(rec.log);rec.lim=rec.lim?.map((x,i)=>x===null?null:Math.max(x,u[i]))}save();fill();$('dt').open=false;const k=rec.log.length;build(seen);say(`${k}回目に${GN[g]}を引いた続きから、ルートを計算し直しました。`,s)};
 $('er').onclick=()=>{if(lock())return;const s=keep(),k=rec.log.length,i=+$('ei').value;if(!evAt())rec.base.push(k);rec.ev[k]=i;save();$('dt').open=false;build(seen);say(`イベントガチャで${EN(i)}が出たものとして、続きのルートを計算し直しました。`,s)};
 $('fz').onclick=()=>flip('fz',!st.fz);
-document.querySelector('main').onclick=e=>{const c=e.target.closest('[data-i]');if(!c||busy)return;if(dirty)return $('apply').focus();const i=+c.dataset.i,o=rec.log.length;if(i>=stop)return;const s=keep(),k=i<o?i:i+1;setTo(k);
+$('hint').onclick=()=>{st.hint=!st.hint;save();hints=new Map();table();mark();findHints()};
+const pick=e=>{const b=e.target.closest('.hs');if(!b)return false;const h=hints.get(+b.dataset.h);if(h){go(h.i);say(tell(h))}return true};
+$('hb').onclick=pick;
+document.querySelector('main').onclick=e=>{if(pick(e))return;const c=e.target.closest('[data-i]');if(!c||busy)return;if(dirty)return $('apply').focus();const i=+c.dataset.i,o=rec.log.length;if(i>=stop)return;const s=keep(),k=i<o?i:i+1;setTo(k);
  k-o===1||o-k===1?say(''):say(k>o?`${o+1}〜${k}回目の${k-o}回分を、まとめて引いたことにしました。`:`${k+1}〜${o}回目の${o-k}回分を戻しました。`,s)};
 $('jump').onclick=()=>go(Math.min(rec.log.length,path.length-1));
 $('yami').onclick=()=>{const i=path.findIndex((q,i)=>i>=rec.log.length&&q.it===2058);if(i<0)return say('この先のルートに闇猫目はありません。');say(i>=stop?`次の闇猫目は${i+1}回目（${ad(path[i].n)}）で、止まる位置より先です。`:`次の闇猫目は${i+1}回目（${ad(path[i].n)}）です。`);go(i)};
@@ -399,7 +434,7 @@ function toExcel(){const g1='thin C9CDD1',box={L:g1,R:g1,T:g1,B:g1},C={D:'7A1FA2
   [{v:'使い方',s:{b:1}},,{v:'上から順に引き、引いたらA列で「済」を選びます。結果が「出るもの」と違ったら、そこで止めてください。'}],[{v:'条件',s:{b:1}},,{v:cond}],[],
   ['済','No.','番地','ガチャ','出るもの','区分','次の番地','備考','引いた後のSEED'].map(x=>hd(x))];
  path.forEach((q,i)=>{const k=kind(q.it),off=i>=stop,s={...box,al:'center',...(off?{color:'8A9096'}:{})},m=k&&!off?{...s,color:C[k],b:1,fill:FL[k]}:s;
-  R.push([{v:i<d?'済':'',s:{...s,...(off?{}:{fill:'FFF8D6'})}},{v:i+1,s},{v:ad(q.n),s},{v:GN[q.g],s},{v:N[q.it],s:vab(q.it)&&!off?{...s,b:1,fill:'FFFBE0'}:m},{v:KN[k],s:m},{v:ad(q.n+q.c),s},{v:[off?(i===stop?'ここで停止（チケット不足）':'停止した先'):'',q.ev!=null?`直前にイベントガチャで${EN(q.ev)}`:'',q.c>2?`${N[q.first]}がかぶって再抽選`:''].filter(Boolean).join('。'),s:{...s,al:'left'}},{v:S[q.n+q.c],s}])});
+  R.push([{v:i<d?'済':'',s:{...s,...(off?{}:{fill:'FFF8D6'})}},{v:i+1,s},{v:ad(q.n),s},{v:GN[q.g],s},{v:N[q.it],s:vab(q.it)&&!off?{...s,b:1,fill:'FFFBE0'}:m},{v:KN[k],s:m},{v:ad(q.n+q.c),s},{v:[off?(i===stop?'ここで停止（チケット不足）':'停止した先'):'',q.ev!=null?`直前にイベントガチャで${EN(q.ev)}`:'',q.c>2?`${N[q.first]}がかぶって再抽選`:'',i>=d&&hints.has(i)?`${hints.get(i).d.D>0?'★':'☆'}直前にイベントガチャで${N[hints.get(i).a]}なら ${short(hints.get(i))}`:''].filter(Boolean).join('。'),s:{...s,al:'left'}},{v:S[q.n+q.c],s}])});
  const s1={name:'ルート',cols:[6,7,9,12,16,10,11,40,17],rows:R,freeze:h,head:h,filter:path.length?`A${h}:I${z}`:'',done:stop?{ref:`A${h+1}:I${e}`,dv:`A${h+1}:A${e}`,f:`$A${h+1}="済"`}:null};
  // 表
  const xc=st.cat?+st.fes:0,NY=+st.ny,cs=xc?[NY,62,63,xc]:[NY,62,63],w=cs.length,G=grid(E()),half=st.half,W0=2*w+3,bx=w+2,rows=[],mg=[],put=(y,x,c)=>{(rows[y]??={c:Array(W0)}).c[x]=c};
