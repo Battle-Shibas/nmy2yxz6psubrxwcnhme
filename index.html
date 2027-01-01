@@ -191,14 +191,19 @@ tr,.li{scroll-margin:112px 0 calc(var(--bb,90px) + 48px)}}
 button{touch-action:manipulation}
 #dt summary{padding:9px 0}#now{display:flex;flex-wrap:wrap;gap:4px 8px;align-items:center}#now[hidden]{display:none}#now span{flex:1 1 180px}#now button{min-height:40px;padding:3px 12px;font-size:14px;--f:light-dark(#fff,#15181c)}
 #alt #dif{--f:light-dark(#fff,#15181c);--e:light-dark(#b3261e,#ff9d92);--t:light-dark(#b3261e,#ffb0aa)}
-#toast.big #msg{font-size:17px;line-height:1.45}button.hs{position:relative}main button.hs::after{content:"";position:absolute;inset:-9px -5px -5px}
+button.hs{position:relative}main button.hs::after{content:"";position:absolute;inset:-9px -5px -5px}
 #stb{display:none;gap:10px;align-items:center;font-size:14px;line-height:1.4}#stb span{flex:1}
 #log{font-size:14px;margin-bottom:10px}#log summary{padding:8px 0;font-weight:700}#log p{margin:0 0 8px;font-size:13px;line-height:1.5;color:var(--sub)}#log textarea{width:100%;height:72px;padding:6px 8px;border:2px solid var(--fb);border-radius:6px;background:var(--field);color:var(--ink);font:13px/1.4 monospace;font-size:16px;overflow-wrap:anywhere;margin:8px 0}#log .bt{display:flex;gap:8px}#log .bt button{flex:1;font-size:14px;padding:4px 6px}
+/* マスの説明: 押した場所のそばに出す吹き出し */
+#pop{position:absolute;z-index:3;width:min(330px,calc(100vw - 16px));padding:10px 46px 10px 12px;border:2px solid var(--ink);border-radius:8px;background:var(--bg);box-shadow:0 4px 16px #0005;font-size:14px;line-height:1.5}#pop[hidden]{display:none}
+#pop p{margin:0}#pop b{display:block;font-size:16px;line-height:1.35;margin-bottom:2px}#pop button{position:absolute;top:0;right:0;width:44px;min-height:44px;padding:0;border:0;background:none;font-size:20px;line-height:1}
+#pop::before{content:"";position:absolute;left:calc(var(--ax) - 7px);top:-9px;width:12px;height:12px;background:inherit;border:2px solid var(--ink);border-right:0;border-bottom:0;transform:rotate(45deg)}#pop.up::before{top:auto;bottom:-9px;transform:rotate(225deg)}#pop.no::before{display:none}
+@media(max-width:999px) and (max-height:500px){#pop{width:min(520px,calc(100vw - 16px));padding-block:6px;font-size:13px;line-height:1.4}#pop b{font-size:14px}}
 /* スマホで設定を見ている間は、カードを1行だけにして入力欄を隠さない */
 @media(max-width:999px){#bar.cfg>:not(#toast,#dirty,#stb){display:none}#bar.cfg:has(#dirty[hidden])>#stb{display:flex}#bar.cfg #dirty{margin:0}#bar.cfg #toast{margin-bottom:6px}#bar.cfg{--al:100%}}
 /* PCは知らせを下に出し、続けて押す「引いた」を動かさない */
 @media(min-width:1000px){#bar{display:flex;flex-direction:column}#bar>*{order:3}#bar>#dirty{order:0}#bar>.nx{order:1}#bar>#toast{order:2;margin:8px 0 2px}}
-@media(max-width:999px) and (max-height:500px){#now{flex-wrap:nowrap;cursor:pointer;padding:2px 8px}#now[hidden]{display:none}#now:not(.op) span{flex:1 1 0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}#now button{min-height:34px;flex:none}#now:not([hidden])~#after{display:none}#toast.big #msg{font-size:15px}}
+@media(max-width:999px) and (max-height:500px){#now{flex-wrap:nowrap;cursor:pointer;padding:2px 8px}#now[hidden]{display:none}#now:not(.op) span{flex:1 1 0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}#now button{min-height:34px;flex:none}#now:not([hidden])~#after{display:none}}
 </style>
 <main>
 <div id="top"><div class="cd"><p id="cond"></p><div class="sd"><label for="sq">初期SEED</label><input id="sq" inputmode="numeric" autocomplete="off"><button id="sg" class="go" type="button" hidden>更新</button><button class="pv" type="button">1回分手前のSEEDへ</button></div><div class="lg"><span class="key" style="background:var(--now)">次に引く</span><span class="key" style="box-shadow:inset 0 0 0 2px var(--edge)">ルート</span><span class="key" style="background:var(--done)">引いた</span></div><div class="seg" id="fs" role="group" aria-label="開催中のガチャ"><button type="button" data-f="65">猫目</button><button type="button" data-f="66">またたび</button></div><div class="seg" role="group" aria-label="表示の切り替え"><button id="vt" type="button">表</button><button id="vl" type="button">順番</button></div><button id="up" type="button">設定</button></div>
@@ -236,6 +241,7 @@ form #sko{grid-column:span 6;justify-self:start;min-height:36px;margin:-6px 0 -4
 @media(min-width:700px) and (max-height:500px){.skh{padding:2px 12px}.skh button,.skf button{min-height:36px;padding-block:2px}.skf{padding-block:4px}#skb button{min-height:38px;font-size:13px}#skt button{min-height:36px;font-size:12.5px;white-space:nowrap}#skm{padding-top:5px}#skl{height:104px}}
 @media(min-width:1000px){#sk{height:min(820px,94vh);margin:auto;border-radius:10px}}
 </style>
+<div id="pop" role="status" hidden><p id="popt"></p><button type="button" id="popx" aria-label="説明を閉じる">×</button></div>
 <dialog id="sk" aria-labelledby="skh1">
 <div class="skh"><h2 id="skh1">SEEDを調べる</h2><button id="skz" type="button">全部消す</button><button id="skq" type="button">閉じる</button></div>
 <div id="skm">
@@ -516,7 +522,7 @@ const canHint=()=>st.hint&&!(st.mode==='opt'&&rec.lim?.some(x=>x!==null));
 const tally=(p,d)=>{const m=left(),c={D:0,C:0,T:0,B:0,G:0},cap=st.mode==='run';for(let i=d;i<p.length;i++){const r=RES[p[i].g];if(cap&&m[r]!==null&&m[r]--<=0)break;const k=kind(p[i].it);if(k)c[k]++}return c};
 const HT={D:'闇猫目',C:'ビタンC',T:'トレレ',B:'青玉',G:'ちびにゃんこ'},sg=x=>(x>0?'+':'−')+Math.abs(x);
 const short=h=>['D','C','T'].filter(k=>h.d[k]>0).map(k=>HT[k]+sg(h.d[k])).join('・'),full=h=>'DCTBG'.split('').filter(k=>h.d[k]).map(k=>HT[k]+sg(h.d[k])).join('、');
-const tell=h=>`${ad(h.n)}を引く前にイベントガチャで${N[h.a]}を出しておくと、${GN[h.g]}が被って${N[h.r.it]}になり、次は${ad(h.n+h.r.c)}へ移ります。${h.h2?`続けてルート通りに引き、${ad(h.h2.n)}を引く前にもう一度${N[h.h2.a]}を出しておくと、${GN[h.h2.g]}が被って${ad(h.h2.n+h.h2.r.c)}へ戻ります。2回とも使うと、全体では`:'全体では'} ${full(h)} です。`;
+const tell=h=>`イベントガチャで${N[h.a]}を出してから${ad(h.n)}を引くと、${GN[h.g]}が被って${N[h.r.it]}になり、次は${ad(h.n+h.r.c)}へ移ります。${h.h2?`続けてルート通りに引き、${ad(h.h2.n)}を引く前にもう一度${N[h.h2.a]}を出しておくと、${GN[h.h2.g]}が被って${ad(h.h2.n+h.h2.r.c)}へ戻ります。2回とも使うと、全体では`:'全体では'} ${full(h)} です。`;
 function findHints(){const me=++hjob;hints=new Map();secs=new Map();hlist();if(busy||!canHint())return;setTimeout(()=>{if(me!==hjob)return;const d=Math.min(rec.log.length,path.length),now=tally(path,d),l0=st.prev===''?null:+st.prev;
   for(const h of hintsOf(path,E(),d,l0)){if(h.i>=stop)continue;const p=[...path.slice(0,h.i),{n:h.n,g:h.g,...h.r},...(h.n+h.r.c<E()?solve(h.n+h.r.c,h.r.it,h.g,E()):[])],c=tally(p,d);h.d={};for(const k in c)h.d[k]=c[k]-now[k];if(h.d.D>0||h.d.D===0&&h.d.C+h.d.T>0)hints.set(h.i,h)}
   // 2回セットの候補。1回目の後のルートが本当に2回目の場所を通るものだけを、2回目の場所ごとに1つ出す
@@ -534,7 +540,7 @@ phone.addEventListener('change',()=>{if(path.length){table();mark();go(Math.min(
 const slide=(k,quick)=>{if(!paged())return;const w=$('wrap');w.scrollTo({left:k?w.scrollWidth:0,behavior:quick||matchMedia('(prefers-reduced-motion:reduce)').matches?'auto':'smooth'})};
 // iPhoneのSafariは、固定した帯の中の色の変化をスクロールするまで描き直さないことがある。切り替えたら一時的に別の層にして描き直させる
 const fresh=(el,v)=>{if(el._v===v)return;const first=el._v===undefined;el._v=v;if(first)return;clearTimeout(el._t);el.style.transform='none';requestAnimationFrame(()=>{el.style.transform='translateZ(0)';el._t=setTimeout(()=>{el.style.transform=''},400)})};
-function table(){const L=st.view==='list',pg=paged(),sx=$('wrap').scrollLeft;$('vt').setAttribute('aria-pressed',!L);$('vl').setAttribute('aria-pressed',L);fresh($('vt').parentNode,st.view);$('hs').hidden=$('wrap').hidden=L;$('ls').hidden=!L;$('half').disabled=$('cat').disabled=L;
+function table(){popShut();const L=st.view==='list',pg=paged(),sx=$('wrap').scrollLeft;$('vt').setAttribute('aria-pressed',!L);$('vl').setAttribute('aria-pressed',L);fresh($('vt').parentNode,st.view);$('hs').hidden=$('wrap').hidden=L;$('ls').hidden=!L;$('half').disabled=$('cat').disabled=L;
  $('half').textContent=st.half?'段をそろえる':'Bを半段ずらす';$('cat').textContent=GN[st.fes]+(st.cat?'の列を隠す':'の列を表示');$('fit').hidden=!phone.matches||!st.cat;$('fit').disabled=L;$('fit').textContent=st.fit?'片側ずつ大きく表示':'AとBを1画面に収める';$('hint').textContent=st.hint?'被らせ候補を隠す':'被らせ候補を表示';$('fz').disabled=L;$('fz').setAttribute('aria-pressed',st.fz);$('fz').textContent=st.fz?'強制かぶりを隠す':'強制かぶりを表示';
  if(L){$('tb').innerHTML='';$('ls').innerHTML=path.map((q,i)=>`<div class="li r${hue(q.it)}${mvc(i)}" data-i="${i}"><i>${i+1}</i><span class="ad${isD(q.n)?' dk':''}">${ad(q.n)}</span><b>${GN[q.g]}</b><span>${nm(q.it)}</span>${q.c>2||q.ev!=null?`<small>${q.ev!=null?`直前にイベントガチャで${EN(q.ev)}。`:''}${q.c>2?`${N[q.first]}がかぶって再抽選。次は${ad(q.n+q.c)}${q.c%2?`（Track ${q.n%2?'A':'B'}へ）`:''}`:''}</small>`:''}${hints.has(i)?`<button type="button" class="hs${hints.get(i).d.D>0?' hD':''}" data-h="${i}">${star(hints.get(i))}直前に${N[hints.get(i).a]}${two(hints.get(i))} → ${short(hints.get(i))}</button>`:''}</div>`).join('');return}
  $('ls').innerHTML='';const xc=st.cat?+st.fes:0,NY=+st.ny,cs=xc?[NY,62,63,xc]:[NY,62,63],w=cs.length,G=grid(E());
@@ -548,7 +554,7 @@ function table(){const L=st.view==='list',pg=paged(),sx=$('wrap').scrollLeft;$('
  let h='';if(st.half){h=`<tr id="n0">${side(0)}${gap(E()+1)}${fl}</tr>`;for(let n=1;n<E();n++)h+=`<tr id="n${n}">${side(n)}</tr>`;h+=`<tr>${fl}</tr>`}
  else for(let r=0;r<st.rows;r++)h+=`<tr id="n${2*r}">${side(2*r)}${r?'':gap(st.rows)}${side(2*r+1)}</tr>`;$('tb').innerHTML=h;if(pg)$('wrap').scrollLeft=$('hs').scrollLeft=sx}
 // ルート外のマスを押したときに、小さい文字の中身を言葉で出す
-const peek=(n,g)=>{const r=grid(E())[n][g],z=main(r);return`${ad(n)} ${GN[g]}: ${N[r.S||r.c>2?r.first:r.it]}（次は${ad(n+2)}）。`+(r.S?`${ad(r.from)}から移ってきたときは、被って${N[r.it]}（次は${ad(n+r.c)}）。`:r.c>2?`同じガチャを続けて引くと、被って${N[r.it]}（次は${ad(n+r.c)}）。`:'')};
+const peek=(n,g)=>{const r=grid(E())[n][g];return[`${ad(n)} ${GN[g]} → ${N[r.S||r.c>2?r.first:r.it]}`,`次は${ad(n+2)}。`+(r.S?`${ad(r.from)}から移ってきたときは、被って${N[r.it]}（次は${ad(n+r.c)}）。`:r.c>2?`同じガチャを続けて引くと、被って${N[r.it]}（次は${ad(n+r.c)}）。`:'')]};
 // 最優先ルートを手持ちで引いていき、必要なチケットが無くなる位置を探す
 let stop=0;
 function halt(d){const m=left();if(st.mode!=='run'||busy)return{at:path.length};
@@ -576,7 +582,14 @@ const el=i=>st.view==='list'?$('ls').children[i]:$('n'+(st.half?path[i].n:path[i
 const go=(i,b='center')=>{if(path[i]){document.documentElement.style.setProperty('--bb',$('bar').offsetHeight+'px');el(i).scrollIntoView({block:b,inline:'nearest'});if(st.view!=='list')slide(path[i].n%2)}};
 const seen=()=>go(rec.log.length,'nearest');
 // 知らせは操作する場所（固定バー）に出す。snapを渡すと「元に戻す」が付く
-let snap=null;const say=(t,s=null,big=false)=>{snap=s;$('toast').classList.toggle('big',big);$('msg').textContent=t;$('toast').hidden=!t;$('back').hidden=!s};
+let snap=null;let popA=null;const popShut=()=>{popA=null;$('pop').hidden=true};
+const popPut=()=>{if(!popA)return;if(!popA.isConnected)return popShut();const P=$('pop'),a=popA.getBoundingClientRect(),w=P.offsetWidth,h=P.offsetHeight,W=document.documentElement.clientWidth,wide=matchMedia('(min-width:1000px)').matches,t0=$('top').getBoundingClientRect().bottom+4,b0=(wide?innerHeight:$('bar').getBoundingClientRect().top)-6,c=a.left+a.width/2,x=Math.max(8,Math.min(W-w-8,c-w/2));
+ const dn=a.bottom+10,up=a.top-10-h;let y=dn,m='';if(dn+h>b0){if(up>=t0){y=up;m='up'}else{y=Math.max(t0,Math.min(dn,b0-h));m='no'}}
+ P.className=m;P.style.left=x+scrollX+'px';P.style.top=y+scrollY+'px';P.style.setProperty('--ax',Math.max(16,Math.min(w-20,c-x))+'px')};
+const pop=(el,head,text)=>{if(!el)return;popA=el;$('popt').innerHTML=`<b>${head}</b>${text}`;$('pop').hidden=false;popPut();setTimeout(popPut,450)};
+document.addEventListener('click',e=>{if(popA&&!$('pop').contains(e.target))popShut()},true);$('popx').onclick=popShut;
+document.addEventListener('keydown',e=>{if(e.key==='Escape')popShut()});addEventListener('resize',popPut);
+const say=(t,s=null)=>{snap=s;$('msg').textContent=t;$('toast').hidden=!t;$('back').hidden=!s};
 const keep=()=>({id:id(),rec:JSON.stringify(rec)});
 const lock=()=>busy||dirty,evAt=()=>rec.ev[rec.log.length]!=null;
 // イベントガチャで出るレアは福引と同じもの（XPは福引Gや猫目とも共通）
@@ -591,9 +604,12 @@ $('er').onclick=()=>{if(lock())return;const s=keep(),k=rec.log.length,i=+$('ei')
 $('now').onclick=e=>{if(e.target.id!=='evd')return $('now').classList.toggle('op');const h=hints.get(rec.log.length);if(!h||lock())return;$('ei').value=String(h.a);$('er').click()};
 $('fz').onclick=()=>flip('fz',!st.fz);
 $('hint').onclick=()=>{st.hint=!st.hint;save();hints=new Map();table();mark();findHints()};
-const pick=e=>{const b=e.target.closest('.hs');if(!b)return false;const h=hints.get(+b.dataset.h);if(h){go(h.i);say(tell(h))}return true};
+const pick=e=>{const b=e.target.closest('.hs');if(!b)return false;const h=hints.get(+b.dataset.h);if(h){let a=b;
+ // 一覧から押したときは、そのマスまで動かしてから吹き出しを付ける
+ if(b.closest('#hb')){go(h.i);a=[...document.querySelectorAll(`main .hs[data-h="${h.i}"]`)].find(x=>!x.textContent.includes('②'))||el(h.i)}
+ pop(a,`${star(h)}${ad(h.n)}の前に ${N[h.a]}${two(h)}`,tell(h))}return true};
 $('hb').onclick=pick;
-document.querySelector('main').onclick=e=>{if(pick(e))return;const c=e.target.closest('[data-i]');if(!c){const p=e.target.closest('[data-c]');if(p&&!busy){const[n,g]=p.dataset.c.split(':');say(peek(+n,+g),null,true)}return}if(busy)return;if(dirty)return $('apply').focus();const i=+c.dataset.i,o=rec.log.length;if(i>=stop)return;const s=keep(),k=i<o?i:i+1;setTo(k);
+document.querySelector('main').onclick=e=>{if(pick(e))return;const c=e.target.closest('[data-i]');if(!c){const p=e.target.closest('[data-c]');if(p&&!busy){const[n,g]=p.dataset.c.split(':');pop(p,...peek(+n,+g))}return}if(busy)return;if(dirty)return $('apply').focus();const i=+c.dataset.i,o=rec.log.length;if(i>=stop)return;const s=keep(),k=i<o?i:i+1;setTo(k);
  k-o===1||o-k===1?say(''):say(k>o?`${o+1}〜${k}回目の${k-o}回分を、まとめて引いたことにしました。`:`${k+1}〜${o}回目の${o-k}回分を戻しました。`,s)};
 $('jump').onclick=()=>go(Math.min(rec.log.length,path.length-1));
 $('yami').onclick=()=>{const i=path.findIndex((q,i)=>i>=rec.log.length&&q.it===2058);if(i<0){const j=path.findIndex((q,i)=>i>=rec.log.length&&isD(q.n));if(j<0)return say('この先のルートに闇猫目が出る位置はありません。');say(`次に闇猫目が出る位置は${ad(path[j].n)}（${j+1}回目）です。取るには、そこで猫目ガチャを引く必要があります。`);return go(j)}say(i>=stop?`次の闇猫目は${i+1}回目（${ad(path[i].n)}）で、止まる位置より先です。`:`次の闇猫目は${i+1}回目（${ad(path[i].n)}）です。`);go(i)};
