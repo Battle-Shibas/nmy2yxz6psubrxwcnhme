@@ -208,7 +208,7 @@ form #sko{grid-column:span 6;justify-self:start;min-height:36px;margin:-6px 0 -4
 #skl .cur{min-height:34px;padding:5px 8px;border:1px dashed var(--fb);border-radius:6px;font-size:13px;color:var(--sub)}
 #skc{display:flex;flex-wrap:wrap;gap:4px 6px;align-items:center;min-height:84px;align-content:center;font-size:14px;line-height:1.4}#skc p{flex:1 1 100%}#skc button{min-height:38px;padding:3px 12px;font-size:14px}
 #skt{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:3px;margin-bottom:6px}#skt button{min-height:42px;padding:2px 0;font-size:clamp(11px,3.1vw,15px);letter-spacing:-.02em}
-#skt [aria-pressed=true]{background:var(--btn);border-color:var(--btn);color:#fff}
+#skt .of{opacity:.5}#skt [aria-pressed=true]{background:var(--btn);border-color:var(--btn);color:#fff}
 #skb{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:5px}#skb button,#skt button,#skl button{touch-action:manipulation}
 #skb button{padding:4px 2px;font-size:14px;line-height:1.25}#skb button:active{background:var(--now)}
 #skb .hD,#skl .hD{--f:var(--hd)}#skb .hC,#skl .hC{--f:var(--hc)}#skb .hT,#skl .hT{--f:var(--ht)}#skb .hB,#skl .hB{--f:var(--hb)}#skb .hG,#skl .hG{--f:var(--hg)}#skb .hY,#skl .hY{--f:var(--hy)}
@@ -230,7 +230,7 @@ form #sko{grid-column:span 6;justify-self:start;min-height:36px;margin:-6px 0 -4
 <div id="skx">
 <section id="skr" hidden aria-live="polite"></section>
 <details id="skw"><summary>入れ方と、早く見つけるコツ</summary>
-<p>引いたガチャを選び、出たものを古い順に押します。途中でガチャを変えても、そのまま続けて入れられます。間違えたら、並びの中のそれを押すと直せます。</p>
+<p>引いたガチャを選び、出たものを古い順に押します。途中でガチャを変えても、そのまま続けて入れられます。にゃんことにゃんこ+は、どちらか一方だけです。間違えたら、並びの中のそれを押すと直せます。</p>
 <p>1回も抜かさずに続けて入れてください。途中でイベントガチャを引いていると、被りの判定がずれて見つからないことがあります。</p>
 <label class="ck"><input type="checkbox" id="skn">前のSEEDの先だけを探す（少ない回数で済みます）</label>
 <div class="g" id="skng" hidden><label>前のSEED<input id="sks" inputmode="numeric" autocomplete="off"></label><label>探す範囲<select id="skd"><option value="1000">1,000行先まで</option><option value="10000" selected>1万行先まで</option><option value="500000">50万行先まで</option></select></label></div>
@@ -627,13 +627,16 @@ function start(d){if(d?.st){st={...st,...d.st};if(st.pri!=='T')st.pri='sum';mem.
 {const ORD={60:[0,1,2,3,4,5,6,7,8,1000,1001,1002,1003,1004,1005,1006,1007,1008],64:[0,1,2,3,4,5,6,7,8,643,1000,1001,1002,1003,1004,1005,1006,1007,1008],62:[209,210,211,245,246,247,311,312,313,2000,2003,2002,2004,2005,2001,2011,2012],63:[2057,2056,2055,2078,2019,2017],65:[2058,2053,2052,2051,2050,2010,2011,2012,2014],66:[2000,2003,2002,2004,2005,2001,2060,2061,2062,2063,2064,2065,2066,2067,2068,2069,2070,2010,2011,2012,2013,2016,2018,2015]};
 let K={q:[],g:null,near:false,seed:'',rng:'10000',...(mem.sk||{})},sel=-1,ins=false,res=null,run=null,err='';
 K.q=K.q.filter(x=>ORD[x.g]?.includes(x.it));
+// にゃんことにゃんこ+は同時に存在しないので、並びの中ではどちらか一方に揃える
+const isN=g=>g===60||g===64,nyk=()=>K.q.find(x=>isN(x.g))?.g??0,unify=g=>{for(const x of K.q)if(isN(x.g))x.g=g};
+if(nyk())unify(K.q.some(x=>x.it===643)?64:K.q.findLast(x=>isN(x.g)).g);if(isN(K.g)&&nyk())K.g=nyk();
 const keepK=()=>{mem.sk=K;save()},tag={60:'にゃ',64:'にゃ+',62:'福',63:'福G',65:'猫目',66:'また'},fmt=x=>x.toLocaleString('ja-JP');
 const seedK=()=>/^\d{1,10}$/.test(K.seed)&&+K.seed>0&&+K.seed<M32?+K.seed:0,mode=()=>K.near?'n'+seedK()+'/'+K.rng:'a',str=q=>q.map(x=>x.g+':'+x.it).join();
 // 前に調べた並びに続きを足しただけなら、残った候補に当てはめて絞る（探し直さない）
 const found=()=>{if(!res||res.mode!==mode()||K.q.length<res.q.length||str(K.q.slice(0,res.q.length))!==str(res.q))return null;const F=check(K.q),m=new Map();for(const r of res.list){const e=after(F,res.q.length,r.e);if(e&&!m.has(e))m.set(e,{...r,e})}return[...m.values()]};
 const need=(l,to)=>{const q=K.q,a=q.length?Math.log(M32/Math.max(expect(q),1e-300))/q.length:2.5;return Math.max(1,Math.ceil(Math.log(l/to)/Math.max(a,.8)))};
 const bad=()=>K.q.findIndex((_,i)=>clash(K.q,i));
-function tabs(){$('skt').innerHTML=[64,60,62,63,65,66].map(g=>`<button type="button" data-g="${g}" aria-pressed="${g===K.g}">${GN[g]}</button>`).join('');$('skb').innerHTML=ORD[K.g].map(i=>`<button type="button" data-i="${i}" class="${hue(i).trim()}">${nm(i)}</button>`).join('')}
+function tabs(){$('skt').innerHTML=[64,60,62,63,65,66].map(g=>`<button type="button" data-g="${g}" aria-pressed="${g===K.g}"${isN(g)&&nyk()&&g!==nyk()?' class="of"':''}>${GN[g]}</button>`).join('');$('skb').innerHTML=ORD[K.g].map(i=>`<button type="button" data-i="${i}" class="${hue(i).trim()}">${nm(i)}</button>`).join('')}
 function draws(scroll){const q=K.q,n=q.length,b=bad(),cur=`<li class="cur">${n+1}回目…</li>`;
  $('skl').innerHTML=n?q.map((x,i)=>`${ins&&i===sel?'<li class="cur">ここに入れる</li>':''}<li><button type="button" data-k="${i}" class="${hue(x.it).trim()}${i===b?' ng':''}" aria-pressed="${i===sel&&!ins}" aria-label="${i+1}回目 ${GN[x.g]} ${N[x.it]}"><small>${i+1} ${tag[x.g]}</small>${nm(x.it)}</button></li>`).join('')+(sel<0?cur:''):'';
  if(scroll)$('skl').scrollTop=1e6;
@@ -651,11 +654,14 @@ function show(f){const R=$('skr');R.hidden=!f;if(!f)return R.innerHTML='';const 
  `<h3>当てはまるSEEDがありません</h3><p>押し間違い、抜け、順番の違いがないか確かめてください。${K.near?'範囲を広げるか、「前のSEEDの先だけを探す」を外すと見つかることもあります。':''}途中でイベントガチャを引いた場合は、その後の分だけを入れ直してください。</p>`;
  R._f=f}
 const edit=f=>{if(run)return;err='';const had=!!found();f();keepK();draws(sel<0);if(had&&found()&&matchMedia('(max-width:699px)').matches===false)$('skr').scrollIntoView({block:'nearest'})};
-$('skt').onclick=e=>{const g=+e.target.dataset?.g;if(!g||run)return;K.g=g;keepK();tabs()};
-$('skb').onclick=e=>{const b=e.target.closest('[data-i]');if(!b)return;const x={g:K.g,it:+b.dataset.i};if(sel<0&&K.q.length>=60)return;edit(()=>{if(sel<0)K.q.push(x);else if(ins)K.q.splice(sel,0,x);else K.q[sel]=x;sel=-1;ins=false})};
+$('skt').onclick=e=>{const g=+e.target.dataset?.g;if(!g||run)return;const o=nyk();
+ if(isN(g)&&o&&g!==o){if(g===60&&K.q.some(x=>x.it===643)){err='「ネコ超人」はにゃんこ+だけで出るので、にゃんこには切り替えられません。';return foot()}
+  const c=K.q.filter(x=>isN(x.g)).length;unify(g);K.g=g;keepK();tabs();err=`入力ずみの${c}回分も「${GN[g]}」に変えました。`;const y=$('skl').scrollTop;draws();$('skl').scrollTop=y;return}
+ K.g=g;err='';keepK();tabs();foot()};
+$('skb').onclick=e=>{const b=e.target.closest('[data-i]');if(!b)return;const x={g:K.g,it:+b.dataset.i};if(sel<0&&K.q.length>=60)return;edit(()=>{if(sel<0)K.q.push(x);else if(ins)K.q.splice(sel,0,x);else K.q[sel]=x;sel=-1;ins=false});if(isN(x.g))tabs()};
 $('skl').onclick=e=>{const b=e.target.closest('[data-k]');if(!b||run)return;const k=+b.dataset.k,y=$('skl').scrollTop;ins=false;sel=sel===k?-1:k;if(sel>=0&&K.g!==K.q[k].g){K.g=K.q[k].g;tabs()}draws();$('skl').scrollTop=y};
-$('skc').onclick=e=>{const a=e.target.dataset?.a;if(!a||run)return;if(a==='ins'){const y=$('skl').scrollTop;ins=true;draws();$('skl').scrollTop=y;return}edit(()=>{if(a==='del')K.q.splice(sel,1);if(a==='undo')K.q.pop();sel=-1;ins=false})};
-let gone=null;$('skz').onclick=()=>{if(gone){K.q=gone;gone=null}else{gone=K.q;K.q=[]}const g=gone;sel=-1;ins=false;edit(()=>{});if(g){$('ske').innerHTML='全部消しました。<button type="button" id="sky">元に戻す</button>';$('sky').onclick=()=>{K.q=g;gone=null;edit(()=>{})};gone=null}};
+$('skc').onclick=e=>{const a=e.target.dataset?.a;if(!a||run)return;if(a==='ins'){const y=$('skl').scrollTop;ins=true;draws();$('skl').scrollTop=y;return}edit(()=>{if(a==='del')K.q.splice(sel,1);if(a==='undo')K.q.pop();sel=-1;ins=false});tabs()};
+let gone=null;$('skz').onclick=()=>{if(gone){K.q=gone;gone=null}else{gone=K.q;K.q=[]}const g=gone;sel=-1;ins=false;edit(()=>{});if(g){$('ske').innerHTML='全部消しました。<button type="button" id="sky">元に戻す</button>';tabs();$('sky').onclick=()=>{K.q=g;gone=null;if(isN(K.g)&&nyk())K.g=nyk();edit(()=>{});tabs()};gone=null}};
 $('skn').onchange=()=>{K.near=$('skn').checked;if(K.near&&!K.seed)K.seed=$('sks').value=String(st.seed);$('skng').hidden=!K.near;edit(()=>{})};
 $('sks').oninput=()=>edit(()=>{K.seed=$('sks').value.trim()});$('skd').onchange=()=>edit(()=>{K.rng=$('skd').value});
 const finish=(list,over)=>{const q=run.q,m=run.mode;halt2();if(over)err='候補が多すぎます。もう何回分か足してください。';else res={q,mode:m,list};draws();if(!over)$('skr').scrollIntoView({block:'nearest',behavior:'smooth'})};
@@ -674,7 +680,7 @@ $('skgo').onclick=()=>{if(run){halt2();err='止めました。もう一度「探
   for(let i=0;i<n;i++){const w=new Worker(u),nx=()=>{if(at<J.length)w.postMessage([q,J[at++]])};me.ws.push(w);w.onmessage=e=>{if(fell)return;got(e.data);if(!me.off)nx()};w.onerror=()=>{if(!fell&&!me.off){fell=true;here()}};nx()}}catch{here()}};
 // 見つけたSEEDで表を作る。続きから=次に引くマスがA1、1回目から=入力した分を引いた記録にする
 $('skr').onclick=e=>{const b=e.target.closest('[data-r]');if(!b)return;const r=$('skr')._f[+b.dataset.r],q=K.q,has=v=>[...$('prev').options].some(o=>o.value===v)?v:'',o=st.seed,sn={...keep(),st:JSON.stringify(st)},s=b.dataset.w==='s';
- st={...st,seed:s?r.s:r.e,prev:has(String(s?r.x??'':q.at(-1).it))};
+ st={...st,seed:s?r.s:r.e,prev:has(String(s?r.x??'':q.at(-1).it))};if(nyk())st.ny=String(nyk());
  if(s){st.rows=Math.max(st.rows,Math.min(900,q.length*2+50));const a=getRec();if(a.log.length<=q.length)mem.logs[id()]={log:q.map(x=>x.g),base:[0,q.length],lim:a.lim,ev:{}}}
  save();$('sk').close();$('set').open=false;build(()=>go(Math.min(rec.log.length,path.length-1)));load();chk();
  say(s?`調べたSEED ${r.s}で、入力した${q.length}回分を引いた状態にしました。`:`調べたSEED ${r.e}で表を作りました。A1が次に引くマスです。`,sn)};
