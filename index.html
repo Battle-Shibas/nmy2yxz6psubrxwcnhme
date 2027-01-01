@@ -53,6 +53,7 @@ form .go{grid-column:span 6}
 .nx{display:flex;gap:8px 12px;align-items:center}
 #next{font-size:19px;line-height:1.3;margin:0;flex:1}#next small{display:block;font-size:13px;color:var(--sub)}
 .bt{display:flex;gap:8px;flex:none}#undo{padding-inline:10px}#did{min-width:88px}
+#ce{margin:6px 0 0;padding:4px 8px;border-radius:4px;background:light-dark(#7a1fa2,#d09af5);color:light-dark(#fff,#1d0f29);font-size:13px;line-height:1.4;font-weight:700}
 #now{margin:6px 0 0;padding:4px 8px;border-radius:4px;background:var(--hd);font-size:13px;line-height:1.4}
 #after{margin:4px 0 0;font-size:13px;color:var(--sub);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 #dt summary{font-size:13px;padding:5px 0;color:var(--sub)}#alt{display:flex;flex-wrap:wrap;gap:6px;padding-bottom:4px}#alt button{font-size:14px}.ev{display:flex;gap:8px;align-items:end;margin:6px 0 4px}.ev label{flex:1}
@@ -74,6 +75,7 @@ main{padding-bottom:24px}}
 <div id="dirty" role="status" hidden><span>入力した内容がまだ反映されていません。</span><button id="apply" type="button" class="go">更新</button><button id="revert" type="button">取り消す</button></div>
 <div id="toast" hidden><span id="msg" role="status"></span><button id="back" type="button">元に戻す</button></div>
 <div class="nx"><p id="next" aria-live="polite"></p><div class="bt"><button id="undo" type="button">戻す</button><button id="did" type="button" class="go">引いた</button></div></div>
+<p id="ce" hidden></p>
 <p id="now" hidden></p>
 <p id="after"></p>
 <div class="ft"><details id="dt"><summary>別のガチャを引いた</summary><div id="alt"></div><div class="ev"><label>イベントガチャで最後に出たもの<select id="ei"></select></label><button id="er" type="button">記録</button></div></details><button id="jump" type="button">現在地へ</button><button id="cut" type="button">次を1行目にする</button></div>
@@ -88,9 +90,8 @@ main{padding-bottom:24px}}
 <label>福引<input id="k1" inputmode="numeric" placeholder="上限なし" autocomplete="off" aria-label="福引チケット"></label>
 <label>福引G<input id="k2" inputmode="numeric" placeholder="上限なし" autocomplete="off" aria-label="福引Gチケット"></label>
 <p>チケットは今の手持ち枚数です。「引いた」を押すと1枚ずつ減ります。にゃんこは、にゃんこガチャと猫目（またたび）に使います。獲得数が同じルートが複数あれば、にゃんこより福引を多く使う方を選びます。</p>
-<label class="h">にゃんこガチャ<select id="ny"><option value="64">にゃんこ+</option><option value="60">にゃんこ</option></select></label>
-<label class="h">開催中のガチャ<select id="fes" aria-describedby="fd"><option value="65">猫目</option><option value="66">またたび</option></select></label>
-<p id="fd"></p>
+<label class="w">にゃんこガチャ<select id="ny"><option value="64">にゃんこ+</option><option value="60">にゃんこ</option></select></label>
+<input type="hidden" id="fes">
 <label class="w">優先順位<select id="pri" aria-describedby="pd"><option value="sum">標準（同数ならビタンC）</option><option value="T">トレレ優先（同数ならトレレ）</option></select><small id="pd"></small></label>
 <label class="w">ルートの決め方<select id="mode" aria-describedby="md"><option value="opt">手持ちの枚数で最適にする</option><option value="run">最優先ルートをなくなるまで引く</option></select><small id="md"></small></label>
 <button class="go">更新</button>
@@ -110,7 +111,9 @@ main{padding-bottom:24px}}
 <dt>RB7)</dt><dd>再抽選で着いたマスで、さらに同じものが出たときの結果です。</dd>
 <dt>(CE⇒闇猫目)</dt><dd>そのマスで猫目ガチャを引くと、闇猫目が出ます。</dd>
 <dt>マスを押す</dt><dd>そこまで引いたことになります。間違えたら「元に戻す」を押してください。</dd>
+<dt><span class="key" style="background:light-dark(#7a1fa2,#d09af5);color:light-dark(#fff,#1d0f29)">A124</span></dt><dd>番号が濃い紫の行は、猫目ガチャなら闇猫目が出る位置です。またたび開催中も表示します。</dd>
 <dt><span class="key" style="background:var(--stop);color:var(--stopt)">黒</span><br><span class="key" style="outline:2px dashed var(--edge);outline-offset:-2px">点線</span></dt><dd>黒はチケットが足りずに止まるマス、点線はその先のルートです。</dd>
+<dt>猫目／またたび</dt><dd>表の上のボタンで、いま開催中の方を選びます。またたびのときは、ルートに猫目を入れません。</dd>
 <dt>次を1行目にする</dt><dd>引いたところまでを反映し、次に引くマスをA1にして表を作り直します。</dd>
 </dl></details>
 </aside>
@@ -120,17 +123,18 @@ main{padding-bottom:24px}}
 #cond{margin:0;flex:1}#cond b{font-size:14px}.lg,.sd{display:none}form .pv{grid-column:span 6;font-size:14px}
 .seg{display:flex;flex:none}.seg button{min-height:40px;padding:4px 12px;font-size:14px;border-radius:6px 0 0 6px}.seg button+button{border-left:0;border-radius:0 6px 6px 0}.seg button[aria-pressed]{font-weight:400}.seg button[aria-pressed=true]{background:var(--btn);border-color:var(--btn);color:#fff;font-weight:700}
 #up{min-height:40px;padding:4px 10px;font-size:14px;flex:none}
-#wrap.wide,#hs.wide{overflow-x:auto}.wide table{min-width:940px}
+#wrap.wide,#hs.wide{overflow-x:auto}.wide table{min-width:820px}
 table{border-collapse:separate;border-spacing:0;width:100%;table-layout:fixed;font-size:13px;line-height:1.4}
 th,td{border-right:1px solid var(--line);border-bottom:1px solid var(--line);padding:3px 2px;text-align:center;overflow-wrap:anywhere}
 .no{width:40px}col.gp{width:18px}
 /* Track AとBは、すき間と番号列の色で分ける */
 .gp{border:0;background:var(--bg);padding:0}.a{background:var(--a)}.b{background:var(--b)}
-th.f{border-left:1px solid var(--line)}thead tr:first-child th:not(.gp){border-top:1px solid var(--line)}
+th.f{border-left:1px solid var(--line)}
+th.dk,main .ad.dk{background:light-dark(#7a1fa2,#d09af5);color:light-dark(#fff,#1d0f29)}.ad.dk{border-radius:3px;text-align:center;font-weight:700}thead tr:first-child th:not(.gp){border-top:1px solid var(--line)}
 thead th.f{border-radius:8px 0 0 0}thead th.l{border-radius:0 8px 0 0}
 td.fl{border-right:0;background:none}
 .half tbody tr{height:27px}
-tr,.li{scroll-margin:130px 0 220px}
+tr,.li{scroll-margin:160px 0 calc(var(--bb,180px) + 50px)}
 td.hD,.li.hD{background:var(--hd)}td.hT,.li.hT{background:var(--ht)}td.hC,.li.hC{background:var(--hc)}
 td.r{box-shadow:inset 0 0 0 3px var(--edge);cursor:pointer}td.hY,.li.hY{background:var(--hy)}td.hB,.li.hB{background:var(--hb)}td.hG,.li.hG{background:var(--hg)}
 .r i{font-style:normal;font-size:12px;font-weight:700;font-variant-numeric:tabular-nums;display:block;width:fit-content;margin:0 auto 1px;padding:0 6px;border-radius:3px;background:var(--edge);color:light-dark(#fff,#0c1a24)}
@@ -153,9 +157,13 @@ main .li.x{outline:0;opacity:.7}
 #cond,#up{display:none}.lg{display:block;flex:1}.sd{display:flex;gap:8px;align-items:center;flex:none;white-space:nowrap;padding-right:10px;margin-right:2px;border-right:1px solid var(--line)}.sd label{display:inline;font-size:13px;grid-column:auto}.sd input{width:126px;height:38px;font-size:16px;font-weight:700;font-variant-numeric:tabular-nums}#sg{min-height:38px;padding:3px 12px;font-size:14px}.sd .pv{min-height:36px;padding:3px 10px;font-size:13px}form .pv{display:none}.cd{padding:8px 0 6px}
 table{font-size:14px}.no{width:46px}.half tbody tr{height:22px}th,td{padding:2px 3px}
 td.r i{display:inline-block;margin:0 6px 0 0}td.r .in{display:none}
-tr,.li{scroll-margin:120px 0 40px}
+tr,.li{scroll-margin:120px 0 80px}
 #ls{max-width:900px}.li{grid-template-columns:60px 56px 110px 170px minmax(0,1fr);min-height:38px}.li small,.li button.hs,.li.s::after{grid-column:5}}
 @media(min-width:1000px) and (max-width:1199px){.lg{display:none}.sd{border-right:0}}
+@media(min-width:601px) and (max-width:1199px){.wide table{min-width:0;font-size:12px}.wide .no{width:38px}.wide col.gp{width:10px}}
+.pg{overflow-x:auto;scroll-snap-type:x mandatory;overscroll-behavior-x:contain}#hs.pg{overflow:hidden;scroll-snap-type:none}.pg table{width:calc(200% + 8px);font-size:12.5px}.pg .no{width:38px}.pg col.gp{width:8px}.pg tr:nth-child(-n+2) th.f{scroll-snap-align:start}
+button.tk{float:right;min-height:30px;margin:-2px 4px -2px 0;padding:1px 10px;font-size:13px}.b button.tk{float:left;margin:-2px 0 -2px 4px}.pg thead th{vertical-align:middle}
+@media(min-width:1200px) and (max-width:1339px){.wide table{font-size:13px}.wide .no{width:42px}}
 </style>
 <main>
 <div id="top"><div class="cd"><p id="cond"></p><div class="sd"><label for="sq">初期SEED</label><input id="sq" inputmode="numeric" autocomplete="off"><button id="sg" class="go" type="button" hidden>更新</button><button class="pv" type="button">1回分手前のSEEDへ</button></div><div class="lg"><span class="key" style="background:var(--now)">次に引く</span><span class="key" style="box-shadow:inset 0 0 0 2px var(--edge)">ルート</span><span class="key" style="background:var(--done)">引いた</span></div><div class="seg" id="fs" role="group" aria-label="開催中のガチャ"><button type="button" data-f="65">猫目</button><button type="button" data-f="66">またたび</button></div><div class="seg" role="group" aria-label="表示の切り替え"><button id="vt" type="button">表</button><button id="vl" type="button">順番</button></div><button id="up" type="button">設定</button></div>
@@ -303,7 +311,7 @@ function book(sheets){const fonts=[],fills=['<fill><patternFill patternType="non
 const $=i=>document.getElementById(i),KEY='nroute-v1';
 let mem={},first=true;try{mem=JSON.parse(localStorage.getItem(KEY))||{}}catch{}
 mem.logs??={};first=!mem.st;
-let st={seed:123,rows:500,prev:'',cat:false,half:true,mode:'run',pri:'sum',fes:'65',ny:'64',fz:false,hint:true,view:matchMedia('(max-width:600px)').matches?'list':'table',...(mem.st||{})},rec,path=[],map=new Map();
+let st={seed:123,rows:500,prev:'',cat:true,half:true,mode:'run',pri:'sum',fes:'65',ny:'64',fz:false,hint:true,view:matchMedia('(max-width:600px)').matches?'list':'table',...(mem.st||{})},rec,path=[],map=new Map();
 if(st.pri!=='T')st.pri='sum';
 const id=()=>st.seed+'|'+st.prev,E=()=>st.rows*2;
 const getRec=()=>{const r=mem.logs[id()]??={log:[],base:[0]};r.ev??={};return r};
@@ -311,6 +319,8 @@ const save=()=>{mem.st=st;try{localStorage.setItem(KEY,JSON.stringify(mem))}catc
 const cls={D:'yami',C:'hit',T:'hit',B:'blue',G:'green'};
 // 強制かぶり: もし直前と被ったら、何が出て次はどこか
 const forced=(n,g,r)=>{if(!st.fz||r.c>2)return'';const f=draw(n,g,r.it);return f.c>2?`<small class="fz">被ると ${ad(n+f.c)}) ${nm(f.it)}</small>`:''};
+// 猫目ガチャなら闇猫目が出る位置（またたび開催中でも番号を強調する）
+const isD=n=>draw(n,65,null).it===2058;
 const vab=i=>+i===2055||+i===2056;
 const hue=i=>vab(i)?' hY':/[DTCBG]/.test(kind(i))?' h'+kind(i):'';
 const nm=i=>{const c=cls[kind(i)]||(i===2055||i===2056?'bold':'');return c?`<span class="${c}">${N[i]}</span>`:N[i]};
@@ -324,7 +334,7 @@ const lastAt=d=>rec.ev[d]??(d?path[d-1].it:st.prev===''?null:+st.prev),EN=e=>e==
 const FS=['seed','rows','prev','k0','k1','k2','mode','pri','fes','ny'],vals=()=>FS.map(i=>$(i).value.trim()),applied=()=>[st.seed,st.rows,st.prev,...left().map(x=>x??''),st.mode,st.pri,st.fes,st.ny].map(String);
 // 入力欄が「更新」前の内容かどうか
 let dirty=false;const chk=()=>{const v=vals(),a=applied();dirty=v.some((x,i)=>x!==a[i]);$('dirty').hidden=!dirty;note();mark()};
-const note=()=>{$('fd').textContent=$('fes').value==='66'?'猫目ガチャは引けないので、ルートに入れません。またたびは引いた記録だけできます。':'ルートに猫目ガチャを入れます。またたびガチャは引けません。';$('md').textContent=$('mode').value==='run'?'枚数を気にせず組んだ最優先ルートをたどり、チケットが足りなくなったところで止まります。':'今の枚数で取れる数がいちばん多くなるように、ルート全体を組み直します。';
+const note=()=>{$('md').textContent=$('mode').value==='run'?'枚数を気にせず組んだ最優先ルートをたどり、チケットが足りなくなったところで止まります。':'今の枚数で取れる数がいちばん多くなるように、ルート全体を組み直します。';
  $('pd').textContent='闇猫目の次に、ビタンCとトレレの合計をいちばん多くします。合計が同じなら'+($('pri').value==='T'?'トレレ':'ビタンC')+'が多い方を選び、その後は青玉、ちびにゃんこの順です。'};
 let job=0,busy=false,wk=null,flag=2;
 // 重い計算は別スレッドで行う
@@ -362,19 +372,23 @@ const chip=(n,g,cs)=>{const h=hints.get(map.get(n));return h&&(h.g===g||g===+st.
 function hlist(){const d=rec.log.length,a=[...hints.values()].filter(h=>h.i>=d&&h.i<stop).sort((x,y)=>y.d.D-x.d.D||x.i-y.i);$('hl').hidden=!st.hint;$('hs1').textContent=canHint()?`被らせる候補（${a.length}か所）`:'被らせる候補';
  $('hb').innerHTML=!canHint()?'<p>「手持ちの枚数で最適にする」で枚数を入れているときは出せません。</p>':a.length?a.slice(0,12).map(h=>`<button type="button" class="hs${h.d.D>0?' hD':''}" data-h="${h.i}">${h.d.D>0?'★':'☆'}${ad(h.n)}の前に ${N[h.a]} → ${short(h)}</button>`).join('')+'<p>効果はどれか1つだけ使った場合です。全部は足し合わせられません。</p>':'<p>この先に大きく増える場所はありません。</p>';
  for(const c of document.querySelectorAll('main .hs'))c.hidden=+c.dataset.h<d}
-function table(){const L=st.view==='list';$('vt').setAttribute('aria-pressed',!L);$('vl').setAttribute('aria-pressed',L);$('hs').hidden=$('wrap').hidden=L;$('ls').hidden=!L;$('half').disabled=$('cat').disabled=L;
+// スマホの4列: Track AとBをそれぞれ画面幅いっぱいにし、横に送って切り替える
+const phone=matchMedia('(max-width:600px)'),paged=()=>!!st.cat&&phone.matches;
+phone.addEventListener('change',()=>{if(path.length){table();mark();go(Math.min(rec.log.length,path.length-1))}});
+const slide=(k,quick)=>{if(!paged())return;const w=$('wrap');w.scrollTo({left:k?w.scrollWidth:0,behavior:quick||matchMedia('(prefers-reduced-motion:reduce)').matches?'auto':'smooth'})};
+function table(){const L=st.view==='list',pg=paged(),sx=$('wrap').scrollLeft;$('vt').setAttribute('aria-pressed',!L);$('vl').setAttribute('aria-pressed',L);$('hs').hidden=$('wrap').hidden=L;$('ls').hidden=!L;$('half').disabled=$('cat').disabled=L;
  $('half').textContent=st.half?'段をそろえる':'Bを半段ずらす';$('cat').textContent=GN[st.fes]+(st.cat?'の列を隠す':'の列を表示');$('hint').textContent=st.hint?'被らせ候補を隠す':'被らせ候補を表示';$('fz').disabled=L;$('fz').setAttribute('aria-pressed',st.fz);$('fz').textContent=st.fz?'強制かぶりを隠す':'強制かぶりを表示';
- if(L){$('tb').innerHTML='';$('ls').innerHTML=path.map((q,i)=>`<div class="li r${hue(q.it)}" data-i="${i}"><i>${i+1}</i><span class="ad">${ad(q.n)}</span><b>${GN[q.g]}</b><span>${nm(q.it)}</span>${q.c>2||q.ev!=null?`<small>${q.ev!=null?`直前にイベントガチャで${EN(q.ev)}。`:''}${q.c>2?`${N[q.first]}がかぶって再抽選。次は${ad(q.n+q.c)}`:''}</small>`:''}${hints.has(i)?`<button type="button" class="hs${hints.get(i).d.D>0?' hD':''}" data-h="${i}">${hints.get(i).d.D>0?'★':'☆'}直前に${N[hints.get(i).a]} → ${short(hints.get(i))}</button>`:''}</div>`).join('');return}
+ if(L){$('tb').innerHTML='';$('ls').innerHTML=path.map((q,i)=>`<div class="li r${hue(q.it)}" data-i="${i}"><i>${i+1}</i><span class="ad${isD(q.n)?' dk':''}">${ad(q.n)}</span><b>${GN[q.g]}</b><span>${nm(q.it)}</span>${q.c>2||q.ev!=null?`<small>${q.ev!=null?`直前にイベントガチャで${EN(q.ev)}。`:''}${q.c>2?`${N[q.first]}がかぶって再抽選。次は${ad(q.n+q.c)}`:''}</small>`:''}${hints.has(i)?`<button type="button" class="hs${hints.get(i).d.D>0?' hD':''}" data-h="${i}">${hints.get(i).d.D>0?'★':'☆'}直前に${N[hints.get(i).a]} → ${short(hints.get(i))}</button>`:''}</div>`).join('');return}
  $('ls').innerHTML='';const xc=st.cat?+st.fes:0,NY=+st.ny,cs=xc?[NY,62,63,xc]:[NY,62,63],w=cs.length,G=grid(E());
- $('wrap').className=(st.cat?'wide ':'')+(st.half?'half':'');$('hs').className=st.cat?'wide':'';for(const c of document.querySelectorAll('colgroup'))c.innerHTML=('<col class="no">'+'<col>'.repeat(w)+'<col class="gp">').repeat(2).replace(/<col class="gp">$/,'');
- const hd=(c,s)=>`<th class="${c} f" rowspan="2">No.</th><th class="${c} l" colspan="${w}">Track ${s}</th>`,sub=c=>cs.map(g=>`<th class="${c}">${GN[g]}</th>`).join('');
+ $('wrap').className=(pg?'pg ':st.cat?'wide ':'')+(st.half?'half':'');$('hs').className=pg?'pg':st.cat?'wide':'';for(const c of document.querySelectorAll('colgroup'))c.innerHTML=('<col class="no">'+'<col>'.repeat(w)+'<col class="gp">').repeat(2).replace(/<col class="gp">$/,'');
+ const hd=(c,s)=>`<th class="${c} f" rowspan="2">No.</th><th class="${c} l" colspan="${w}">${pg&&s==='B'?'<button type="button" class="tk" data-t="0">‹ Track A</button>':''}<span>Track ${s}</span>${pg&&s==='A'?'<button type="button" class="tk" data-t="1">Track B ›</button>':''}</th>`,sub=c=>cs.map(g=>`<th class="${c}">${GN[g]}</th>`).join('');
  $('th').innerHTML=`<tr>${hd('a','A')}<th class="gp" rowspan="2"></th>${hd('b','B')}</tr><tr>${sub('a')}${sub('b')}</tr>`;
  const sp=st.half?' rowspan="2"':'',cell=(n,g)=>{const i=map.get(n),q=i===undefined?null:path[i];
   if(q&&(q.g===g||(g===NY&&!cs.includes(q.g))))return`<td${sp} class="r${hue(q.it)}" data-i="${i}"><i>${i+1}</i>${q.g!==g?`<em>【${GN[q.g]}】</em><br class="in">`:''}${body(n,q)}${forced(n,q.g,q)}${chip(n,g,cs)}</td>`;
   const ce=g===NY&&!st.cat&&st.fes==='65'&&G[n][65].it===2058;return`<td${sp} class="${ce?'hD':hue(G[n][g].it)}">${body(n,G[n][g],G[n][g].R)}${forced(n,g,G[n][g])}${chip(n,g,cs)}${ce?'<br><span class="yami">(CE⇒闇猫目)</span>':''}</td>`},
-  side=n=>`<th${sp} class="${n%2?'b':'a'} f">${ad(n)}</th>${cs.map(g=>cell(n,g)).join('')}`,gap=r=>`<td class="gp" rowspan="${r}"></td>`,fl=`<td class="fl" colspan="${w+1}"></td>`;
+  side=n=>`<th${sp} class="${n%2?'b':'a'} f${isD(n)?' dk" title="猫目ガチャなら闇猫目':''}">${ad(n)}</th>${cs.map(g=>cell(n,g)).join('')}`,gap=r=>`<td class="gp" rowspan="${r}"></td>`,fl=`<td class="fl" colspan="${w+1}"></td>`;
  let h='';if(st.half){h=`<tr id="n0">${side(0)}${gap(E()+1)}${fl}</tr>`;for(let n=1;n<E();n++)h+=`<tr id="n${n}">${side(n)}</tr>`;h+=`<tr>${fl}</tr>`}
- else for(let r=0;r<st.rows;r++)h+=`<tr id="n${2*r}">${side(2*r)}${r?'':gap(st.rows)}${side(2*r+1)}</tr>`;$('tb').innerHTML=h}
+ else for(let r=0;r<st.rows;r++)h+=`<tr id="n${2*r}">${side(2*r)}${r?'':gap(st.rows)}${side(2*r+1)}</tr>`;$('tb').innerHTML=h;if(pg)$('wrap').scrollLeft=$('hs').scrollLeft=sx}
 // 最優先ルートを手持ちで引いていき、必要なチケットが無くなる位置を探す
 let stop=0;
 function halt(d){const m=left();if(st.mode!=='run'||busy)return{at:path.length};
@@ -392,13 +406,13 @@ function mark(){const d=Math.min(rec.log.length,path.length),H=halt(d);stop=H.at
  if(run)$('sure').textContent=S0?(stop?`最優先ルートは${stop}回目で止まります。`:'最優先ルートは1回も引けません。')+why:lim?'最優先ルートを最後まで引けます。':'設定で枚数を入れると、最優先ルートのどこで止まるかが出ます。';
  const q=d<stop?path[d]:null;$('did').disabled=!q||dirty;$('dt').hidden=!q;$('undo').disabled=!d&&rec.ev[0]==null||busy||dirty;
  $('next').innerHTML=q?`<small>${d+1}回目・${ad(q.n)}${rec.ev[d]!=null?`・直前にイベントガチャで${EN(rec.ev[d])}`:''}</small><b>${GN[q.g]}</b> → ${nm(q.it)}${q.c>2?`<small>${N[q.first]}がかぶって再抽選。次は${ad(q.n+q.c)}</small>`:''}`:busy?'<b>最適ルートを計算中…</b><small>枚数によっては数十秒かかります</small>':S0?`<b>ここで停止</b><small>${TN[H.r]}チケットがありません。${stop+1}回目・${ad(Z.n)}は ${GN[Z.g]} → ${N[Z.it]} です。設定で枚数を増やすと続きを引けます。</small>`:d?'<b>ルートをすべて引き終えました</b>':'<b>この枚数で取れる対象はありません</b>';
- const hn=q&&hints.get(d);hlist();$('now').hidden=!hn;if(hn)$('now').innerHTML=`${hn.d.D>0?'★':'☆'}いまイベントガチャで<b>${N[hn.a]}</b>を出すと、次の${GN[hn.g]}が被って ${full(hn)}`;
+ const hn=q&&hints.get(d);hlist();{const c=q&&q.it!==2058&&isD(q.n);$('ce').hidden=!c;if(c)$('ce').textContent=`${ad(q.n)}は、猫目ガチャなら闇猫目が出る位置です。${st.fes==='66'?'猫目の開催まで待つと取れます。':'このルートでは取りません。'}`}$('now').hidden=!hn;if(hn)$('now').innerHTML=`${hn.d.D>0?'★':'☆'}いまイベントガチャで<b>${N[hn.a]}</b>を出すと、次の${GN[hn.g]}が被って ${full(hn)}`;
  $('after').textContent=q?'この後: '+path.slice(d+1,Math.min(d+6,stop)).map(x=>GN[x.g]+' '+N[x.it]).join(' ／ ')+(S0&&stop<=d+5?' ／ ここで停止':''):'';
  const last=lastAt(d),can=[...GS.filter(g=>g<65),+st.fes];
  if(q){const hit={};for(const g of can)(hit[draw(q.n,g,null).it]??=[]).push(GN[g]);const keepv=$('ei').value;$('ei').innerHTML=EI.map(i=>`<option value="${i}">${i<0?'そのほか（被らない）':N[i]+(i===2078?'（福引Gと同じ）':'')}${hit[i]?` → 次の${hit[i].join('・')}が被る`:''}</option>`).join('');$('ei').value=hints.get(d)?String(hints.get(d).a):keepv||String(EI[0])}
  $('alt').innerHTML=q?can.filter(g=>g!==q.g).map(g=>`<button type="button" id="alt${g}" data-g="${g}">${GN[g]}を引いて${N[draw(q.n,g,last).it]}が出た</button>`).join(''):'';}
 const el=i=>st.view==='list'?$('ls').children[i]:$('n'+(st.half?path[i].n:path[i].n-path[i].n%2));
-const go=(i,b='center')=>{if(path[i])el(i).scrollIntoView({block:b})};
+const go=(i,b='center')=>{if(path[i]){document.documentElement.style.setProperty('--bb',$('bar').offsetHeight+'px');el(i).scrollIntoView({block:b,inline:'nearest'});if(st.view!=='list')slide(path[i].n%2)}};
 const seen=()=>go(rec.log.length,'nearest');
 // 知らせは操作する場所（固定バー）に出す。snapを渡すと「元に戻す」が付く
 let snap=null;const say=(t,s=null)=>{snap=s;$('msg').textContent=t;$('toast').hidden=!t;$('back').hidden=!s};
@@ -420,12 +434,13 @@ $('hb').onclick=pick;
 document.querySelector('main').onclick=e=>{if(pick(e))return;const c=e.target.closest('[data-i]');if(!c||busy)return;if(dirty)return $('apply').focus();const i=+c.dataset.i,o=rec.log.length;if(i>=stop)return;const s=keep(),k=i<o?i:i+1;setTo(k);
  k-o===1||o-k===1?say(''):say(k>o?`${o+1}〜${k}回目の${k-o}回分を、まとめて引いたことにしました。`:`${k+1}〜${o}回目の${o-k}回分を戻しました。`,s)};
 $('jump').onclick=()=>go(Math.min(rec.log.length,path.length-1));
-$('yami').onclick=()=>{const i=path.findIndex((q,i)=>i>=rec.log.length&&q.it===2058);if(i<0)return say('この先のルートに闇猫目はありません。');say(i>=stop?`次の闇猫目は${i+1}回目（${ad(path[i].n)}）で、止まる位置より先です。`:`次の闇猫目は${i+1}回目（${ad(path[i].n)}）です。`);go(i)};
+$('yami').onclick=()=>{const i=path.findIndex((q,i)=>i>=rec.log.length&&q.it===2058);if(i<0){const j=path.findIndex((q,i)=>i>=rec.log.length&&isD(q.n));if(j<0)return say('この先のルートに闇猫目が出る位置はありません。');say(`次に闇猫目が出る位置は${ad(path[j].n)}（${j+1}回目）です。取るには、そこで猫目ガチャを引く必要があります。`);return go(j)}say(i>=stop?`次の闇猫目は${i+1}回目（${ad(path[i].n)}）で、止まる位置より先です。`:`次の闇猫目は${i+1}回目（${ad(path[i].n)}）です。`);go(i)};
 const flip=(k,v)=>{const i=Math.min(rec.log.length,path.length-1);st[k]=v;save();table();mark();go(i)};
 $('half').onclick=()=>flip('half',!st.half);$('cat').onclick=()=>flip('cat',!st.cat);$('fs').onclick=e=>{const v=e.target.dataset?.f;if(!v||v===st.fes||lock())return;st.fes=v;const k=rec.log.length;if(k&&rec.base.at(-1)!==k)rec.base.push(k);save();build();load();chk();say(v==='66'?'またたび開催中に切り替えました。続きのルートは猫目なしで計算しています。':'猫目開催中に切り替えました。続きのルートに猫目を入れて計算しています。')};
 $('vt').onclick=()=>flip('view','table');$('vl').onclick=()=>flip('view','list');
+$('th').onclick=e=>{const b=e.target.closest('.tk');if(b)slide(+b.dataset.t)};
 $('up').onclick=()=>{$('set').open=true;$('set').scrollIntoView({block:'start'})};
-{const a=$('hs'),b=$('wrap'),y=(p,q)=>p.onscroll=()=>{if(q.scrollLeft!==p.scrollLeft)q.scrollLeft=p.scrollLeft};y(a,b);y(b,a)}
+{const a=$('hs'),b=$('wrap'),y=(p,q)=>p.onscroll=()=>{if(q.scrollLeft!==p.scrollLeft)q.scrollLeft=p.scrollLeft};y(a,b);y(b,a);const s=a.onscroll;a.onscroll=()=>{if(!paged())s()}}
 // 画面の状態をExcelの3シート（ルート・表・集計）にする
 function toExcel(){const g1='thin C9CDD1',box={L:g1,R:g1,T:g1,B:g1},C={D:'7A1FA2',C:'C00F1A',T:'C00F1A',B:'0062CC',G:'1B5E20'},FL={D:'DFC3F5',T:'FFDCAE',C:'FFD3DA',B:'EDF3FF',G:'EBF6EA'},KN={D:'闇猫目',C:'ビタンC',T:'トレレ',B:'青玉',G:'ちびにゃんこ','':''};
  const d=Math.min(rec.log.length,path.length),cut=stop<path.length,opt=i=>$(i).selectedOptions[0].textContent,sel=(i,v)=>[...$(i).options].find(o=>o.value===String(v))?.textContent??'',hd=(v,o={})=>({v,s:{...box,b:1,fill:'EEEEEE',al:'center',...o}}),run=i=>{const k=kind(i);return[N[i],C[k],k||i===2055||i===2056?1:0]};
@@ -450,13 +465,13 @@ function toExcel(){const g1='thin C9CDD1',box={L:g1,R:g1,T:g1,B:g1},C={D:'7A1FA2
    s={...s,L:b,R:b,T:b,B:b,fill:i<d?'D5D8DB':i===d&&i<stop?'FFE45C':vab(q.it)?'FFFBE0':FL[k]}}
   else{const r=G[n][g],k=kind(r.it),ce=g===NY&&!st.cat&&st.fes==='65'&&G[n][65].it===2058;add(r,r.R);fc(g,r);if(ce){v.push(['\n(CE⇒闇猫目)',C.D,1]);L++}s.fill=ce?FL.D:vab(r.it)?'FFFBE0':FL[k]}
   ln[n]=Math.max(ln[n]||0,L);return{v,s}};
- const top=3;for(let n=0;n<E();n++){const y=half?top+n:top+(n>>1),y2=half?y+1:y,x=(n%2?bx:0)+1;cs.forEach((g,j)=>span(y,x+j,y2,x+j,cell(n,g,j)));span(y,x-1,y2,x-1,hd(ad(n),{fill:n%2?'FDE0E9':'DCEFFF'}))}
+ const top=3;for(let n=0;n<E();n++){const y=half?top+n:top+(n>>1),y2=half?y+1:y,x=(n%2?bx:0)+1;cs.forEach((g,j)=>span(y,x+j,y2,x+j,cell(n,g,j)));span(y,x-1,y2,x-1,hd(ad(n),isD(n)?{fill:'7A1FA2',color:'FFFFFF'}:{fill:n%2?'FDE0E9':'DCEFFF'}))}
  for(let y=top;y<rows.length;y++){const a=half?[y-top,y-top-1]:[2*(y-top),2*(y-top)+1];rows[y].h=Math.max(...a.map(n=>(ln[n]||1)*13+5))/(half?2:1)}
  rows[1].h=rows[2].h=18;
  const s2={name:'表',cols:[7,...Array(w).fill(17),2.5,7,...Array(w).fill(17)],rows,merge:mg,freeze:3,head:2};
  // 集計
  const kv=(a,b)=>[{v:a,s:{...box,b:1,fill:'EEEEEE'}},{v:b,s:{...box}}],num=(v,f)=>({v,f,s:{...box,al:'right'}}),lab=v=>({v,s:{...box}}),ro=c=>`'ルート'!$${c}$${h+1}:$${c}$${e}`,cnt=(f,m)=>path.slice(0,m).filter(f).length;
- const T=[kv('SEED',st.seed),kv('行数',st.rows),kv('A1の直前に出たもの',sel('prev',st.prev)),kv('開催中のガチャ',sel('fes',st.fes)),kv('優先順位',sel('pri',st.pri)),kv('ルートの決め方',sel('mode',st.mode)),kv('止まる位置',cut?`${stop}回目まで引いて停止（次は${ad(path[stop].n)}の${GN[path[stop].g]}）`:'最後まで引ける'),[],[hd('対象'),hd('ルートで取れる数'),hd('引いた分')]];
+ const T=[kv('SEED',st.seed),kv('行数',st.rows),kv('A1の直前に出たもの',sel('prev',st.prev)),kv('開催中のガチャ',GN[st.fes]),kv('優先順位',sel('pri',st.pri)),kv('ルートの決め方',sel('mode',st.mode)),kv('止まる位置',cut?`${stop}回目まで引いて停止（次は${ad(path[stop].n)}の${GN[path[stop].g]}）`:'最後まで引ける'),[],[hd('対象'),hd('ルートで取れる数'),hd('引いた分')]];
  for(const k of'DCTBG')T.push([lab(KN[k]),num(cnt(q=>kind(q.it)===k,stop),stop?`COUNTIF(${ro('F')},A${T.length+1})`:''),num(cnt(q=>kind(q.it)===k,d),stop?`COUNTIFS(${ro('F')},A${T.length+1},${ro('A')},"済")`:'')]);
  T.push([],[hd('ガチャ'),hd('ルートで引く回数'),hd('引いた分')]);const y0=T.length+1;
  for(const g of[64,60,65,66,62,63])T.push([lab(GN[g]),num(cnt(q=>q.g===g,stop),stop?`COUNTIF(${ro('D')},A${T.length+1})`:''),num(cnt(q=>q.g===g,d),stop?`COUNTIFS(${ro('D')},A${T.length+1},${ro('A')},"済")`:'')]);
