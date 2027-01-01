@@ -8,18 +8,19 @@
 /* 設計: 幅1000px以上は左に操作パネル、右に表。それ未満は1列で、操作は画面下に固定。
    ルート=青枠＋番号札（塗りなし）、出るもの=塗り色、次=黄、引いた=灰。Track AとBは色つき番号列を持つ別々の表に見せる */
 :root{color-scheme:light dark;--bg:light-dark(#fff,#15181c);--ink:light-dark(#2b2b2b,#e6e8ea);--sub:light-dark(#565d64,#a9b1b9);--line:light-dark(#d9dde0,#343a41);--head:light-dark(#eceeef,#23282e);--panel:light-dark(#eceff1,#1d2227);
---a:light-dark(#dcefff,#173247);--b:light-dark(#fde0e9,#472535);--edge:light-dark(#0b6fb0,#5cc0f5);--done:light-dark(#d5d8db,#30353b);--now:light-dark(#ffe45c,#7a6200);--stop:light-dark(#2b2b2b,#f0f0f0);--stopt:light-dark(#fff,#1b1b1b);
+--a:light-dark(#dcefff,#173247);--b:light-dark(#fde0e9,#472535);--edge:light-dark(#0b6fb0,#5cc0f5);--mv:light-dark(#d1440c,#ff9a5c);--mvt:light-dark(#fff,#2a1206);--done:light-dark(#d5d8db,#30353b);--now:light-dark(#ffe45c,#7a6200);--stop:light-dark(#2b2b2b,#f0f0f0);--stopt:light-dark(#fff,#1b1b1b);
 --hy:light-dark(#fffbe0,#2b2817);--hb:light-dark(#edf3ff,#1b2738);--hg:light-dark(#ebf6ea,#1b2c1f);--hd:light-dark(#dfc3f5,#54307a);--ht:light-dark(#ffdcae,#6b4312);--hc:light-dark(#ffd3da,#6b2436);--blue:light-dark(#0062cc,#74b9ff);--green:light-dark(#1b5e20,#86d08b);--dark:light-dark(#7a1fa2,#dda2f5);--red:light-dark(#c00f1a,#ffb0aa);
 --field:light-dark(#fff8d6,#37321c);--fb:light-dark(#6b7076,#b3ab88);--warn:light-dark(#ffe9c2,#4d3410);--btn:#0b5a94}
 :root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
 *{box-sizing:border-box;min-width:0}[hidden]{display:none!important}
+html{-webkit-text-size-adjust:100%;text-size-adjust:100%}
 body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 -apple-system,"Helvetica Neue",Arial,"Hiragino Kaku Gothic ProN","Hiragino Sans",Meiryo,sans-serif;overflow-x:clip}
 button,input,select{font:inherit;font-size:16px;color:inherit}
 button{min-height:44px;padding:6px 14px;border:1px solid var(--line);border-radius:6px;background:var(--head);cursor:pointer}
 .go{background:var(--btn);border-color:var(--btn);color:#fff;font-weight:700}
 /* ボタン: 水色=移動・位置、黄橙=戻す、白=表示の切り替え、緑=出力、赤=全部戻す、点線=押せない */
 button:not(.go){--f:light-dark(#fff,#15181c);--e:light-dark(#6b7076,#8b939b);--t:var(--ink);background:var(--f);border:1.5px solid var(--e);color:var(--t);font-weight:700}
-#yami{grid-column:span 2}
+#yami,#fit{grid-column:span 2}
 #jump,#cut,#yami,button.pv,#alt button,#er{--f:light-dark(#dcebf8,#1b3a52);--e:light-dark(#0b5a94,#74bdf0);--t:light-dark(#0a4a7a,#b5dcf8)}
 #undo,#back,#revert{--f:light-dark(#ffedcc,#4a3512);--e:light-dark(#b87503,#e6ab4a);--t:light-dark(#6b4300,#ffd894)}
 #xl{--f:light-dark(#ddf1e0,#1d3a22);--e:light-dark(#2e7d32,#74c47a);--t:light-dark(#1b5e20,#a9e0ad)}
@@ -98,9 +99,10 @@ main{padding-bottom:24px}}
 </form></details>
 <div id="info"><ul id="cnt"></ul><p id="sure" hidden></p><p id="tix"></p></div>
 <details id="hl"><summary id="hs1"></summary><div id="hb"></div></details>
-<div class="tools"><button id="yami" type="button">次の闇猫目へ</button><button id="half" type="button"></button><button id="cat" type="button"></button><button id="fz" type="button"></button><button id="hint" type="button"></button><button id="xl" type="button">Excelに出力</button><button id="reset" type="button">全部戻す</button></div>
+<div class="tools"><button id="yami" type="button">次の闇猫目へ</button><button id="fit" type="button" hidden></button><button id="half" type="button"></button><button id="cat" type="button"></button><button id="fz" type="button"></button><button id="hint" type="button"></button><button id="xl" type="button">Excelに出力</button><button id="reset" type="button">全部戻す</button></div>
 <details id="guide"><summary>表の見方</summary><dl>
 <dt><span class="key" style="box-shadow:inset 0 0 0 2px var(--edge)">12</span></dt><dd>青枠と番号が付いたマスを引きます。数字は引く順番です。</dd>
+<dt><span class="key" style="box-shadow:inset 0 0 0 2px var(--mv)"><b style="background:var(--mv);color:var(--mvt);padding:0 5px;border-radius:3px">19→B</b></span></dt><dd>濃いオレンジは、引くと反対のトラックへ移るマスです。移った先のマスも、枠と行番号の枠をオレンジにしています。</dd>
 <dt><span class="key" style="background:var(--now)">濃い黄</span></dt><dd>黒枠と合わせて、次に引くマスを示します。引いたマスは灰色になります。</dd>
 <dt><span class="key" style="background:var(--hd)">紫</span><br><span class="key" style="background:var(--hc)">ピンク</span><br><span class="key" style="background:var(--ht)">橙</span></dt><dd>闇猫目、ビタンC、トレレが出るマスです。青枠がなければ、ルートでは引きません。</dd>
 <dt><span class="key blue" style="background:var(--hb)">淡い青</span><br><span class="key green" style="background:var(--hg)">淡い緑</span></dt><dd>にゃんこガチャの青玉アイテムと、福引の「ちび〜」が出るマスです。</dd>
@@ -144,10 +146,15 @@ button.hs{display:block;width:fit-content;max-width:100%;min-height:0;margin:1px
 .fz{display:block;font-size:.76em;line-height:1.3;color:var(--sub)}.fz *{font-weight:400}#tb .n .fz{color:inherit}
 /* 被りマス: 出ない方は薄く取り消し線、実際に出る方は太字 */
 .o{opacity:.68;font-size:.88em;text-decoration-thickness:1.5px}.o *{font-weight:400}.w{font-weight:700}
-main .r.d{background:var(--done);color:var(--sub);box-shadow:none}.r.d *{color:inherit}.r.d i{background:none}
-main .r.x{box-shadow:none;outline:2px dashed var(--edge);outline-offset:-3px;cursor:default}.r.x i{background:none;color:inherit}
+/* トラックが変わるマス: 枠・番号札・行番号を濃いオレンジにする */
+td.r.mv,td.r.mi{box-shadow:inset 0 0 0 3px var(--mv)}.r.mv i{background:var(--mv);color:var(--mvt)}.li.mv{box-shadow:inset 4px 0 0 var(--mv)}.li.mi{box-shadow:inset 4px 0 0 var(--mv)}
+#tb th.mv:not(.off){background:var(--mv);color:var(--mvt)}#tb th.mi:not(.off){box-shadow:inset 0 0 0 3px var(--mv)}#tb th.dk.mv:not(.off){background:light-dark(#7a1fa2,#d09af5);color:light-dark(#fff,#1d0f29);box-shadow:inset 0 0 0 3px var(--mv)}
+main .r.d i{background:none!important;color:inherit!important}.wide td.r.mv i{padding:0 4px;margin-right:3px}
+#next small.mvt{color:var(--mv);font-weight:700}
+main .r.d{background:var(--done);color:var(--sub);box-shadow:none!important}.r.d *{color:inherit}.r.d i{background:none}
+main .r.x,main .r.x.mv,main .r.x.mi{box-shadow:none;outline:2px dashed var(--edge);outline-offset:-3px;cursor:default}.r.x i{background:none;color:inherit}
 main .r.s{background:var(--stop);color:var(--stopt);box-shadow:none;cursor:default}.r.s *{color:inherit}.r.s i{background:none}.r.s i::before{content:"ここで停止 "}
-main .r.n{background:var(--now);box-shadow:none;outline:3px solid var(--ink);outline-offset:-3px}
+main .r.n{background:var(--now);box-shadow:none;outline:3px solid var(--ink);outline-offset:-3px}main .r.n.mv{outline-color:var(--mv)}
 #ls{max-width:760px;padding:4px 8px}
 .li{display:grid;grid-template-columns:52px 48px 84px minmax(0,1fr);gap:0 8px;align-items:center;min-height:44px;padding:4px 8px;border-bottom:1px solid var(--line);cursor:pointer}
 .li i{margin:0}.li small{grid-column:4;font-size:13px;color:var(--sub)}.li.s i::before{content:""}.li.s::after{content:"ここで停止";grid-column:4;font-size:14px;font-weight:700}.li.s small,.li.n small{color:inherit}.li .ad{font-size:14px;color:inherit}
@@ -162,6 +169,7 @@ tr,.li{scroll-margin:120px 0 80px}
 @media(min-width:1000px) and (max-width:1199px){.lg{display:none}.sd{border-right:0}}
 @media(min-width:601px) and (max-width:1199px){.wide table{min-width:0;font-size:12px}.wide .no{width:38px}.wide col.gp{width:10px}}
 .pg{overflow-x:auto;scroll-snap-type:x mandatory;overscroll-behavior-x:contain}#hs.pg{overflow:hidden;scroll-snap-type:none}.pg table{width:calc(200% + 8px);font-size:12.5px}.pg .no{width:38px}.pg col.gp{width:8px}.pg tr:nth-child(-n+2) th.f{scroll-snap-align:start}
+.fit table{font-size:9px;line-height:1.25}.fit .no{width:27px}.fit col.gp{width:3px}.fit th,.fit td{padding:2px 1px}.fit tbody tr{height:19px}.fit tbody th{font-size:8.5px;letter-spacing:-.02em}.fit td.r i{font-size:8.5px;padding:0 3px}.fit td.r,.fit td.r.mv,.fit td.r.mi{box-shadow:inset 0 0 0 2px var(--edge)}.fit td.r.mv,.fit td.r.mi{box-shadow:inset 0 0 0 2px var(--mv)}.fit .hs span{display:none}.fit button.hs{font-size:9px;padding:0 4px}
 button.tk{float:right;min-height:30px;margin:-2px 4px -2px 0;padding:1px 10px;font-size:13px}.b button.tk{float:left;margin:-2px 0 -2px 4px}.pg thead th{vertical-align:middle}
 @media(min-width:1200px) and (max-width:1339px){.wide table{font-size:13px}.wide .no{width:42px}}
 </style>
@@ -311,7 +319,7 @@ function book(sheets){const fonts=[],fills=['<fill><patternFill patternType="non
 const $=i=>document.getElementById(i),KEY='nroute-v1';
 let mem={},first=true;try{mem=JSON.parse(localStorage.getItem(KEY))||{}}catch{}
 mem.logs??={};first=!mem.st;
-let st={seed:123,rows:500,prev:'',cat:true,half:true,mode:'run',pri:'sum',fes:'65',ny:'64',fz:false,hint:true,view:matchMedia('(max-width:600px)').matches?'list':'table',...(mem.st||{})},rec,path=[],map=new Map();
+let st={seed:123,rows:500,prev:'',cat:true,half:true,mode:'run',pri:'sum',fes:'65',ny:'64',fz:false,hint:true,fit:false,view:matchMedia('(max-width:600px)').matches?'list':'table',...(mem.st||{})},rec,path=[],map=new Map();
 if(st.pri!=='T')st.pri='sum';
 const id=()=>st.seed+'|'+st.prev,E=()=>st.rows*2;
 const getRec=()=>{const r=mem.logs[id()]??={log:[],base:[0]};r.ev??={};return r};
@@ -319,6 +327,8 @@ const save=()=>{mem.st=st;try{localStorage.setItem(KEY,JSON.stringify(mem))}catc
 const cls={D:'yami',C:'hit',T:'hit',B:'blue',G:'green'};
 // 強制かぶり: もし直前と被ったら、何が出て次はどこか
 const forced=(n,g,r)=>{if(!st.fz||r.c>2)return'';const f=draw(n,g,r.it);return f.c>2?`<small class="fz">被ると ${ad(n+f.c)}) ${nm(f.it)}</small>`:''};
+// 再抽選でトラックが変わるマス。mv=ここを引くと反対側へ移る、mi=移ってきた最初のマス
+const mvc=i=>i===undefined?'':path[i].c%2?' mv':i&&path[i-1].c%2?' mi':'';
 // 猫目ガチャなら闇猫目が出る位置（またたび開催中でも番号を強調する）
 const isD=n=>draw(n,65,null).it===2058;
 const vab=i=>+i===2055||+i===2056;
@@ -368,25 +378,25 @@ const tell=h=>`${ad(h.n)}を引く前にイベントガチャで${N[h.a]}を出�
 function findHints(){const me=++hjob;hints=new Map();hlist();if(busy||!canHint())return;setTimeout(()=>{if(me!==hjob)return;const d=Math.min(rec.log.length,path.length),now=tally(path,d),l0=st.prev===''?null:+st.prev;
   for(const h of hintsOf(path,E(),d,l0)){if(h.i>=stop)continue;const p=[...path.slice(0,h.i),{n:h.n,g:h.g,...h.r},...(h.n+h.r.c<E()?solve(h.n+h.r.c,h.r.it,h.g,E()):[])],c=tally(p,d);h.d={};for(const k in c)h.d[k]=c[k]-now[k];if(h.d.D>0||h.d.D===0&&h.d.C+h.d.T>0)hints.set(h.i,h)}
   if(hints.size)table();mark()},20)}
-const chip=(n,g,cs)=>{const h=hints.get(map.get(n));return h&&(h.g===g||g===+st.ny&&!cs.includes(h.g))?`<button type="button" class="hs${h.d.D>0?' hD':''}" data-h="${h.i}">${h.d.D>0?'★':'☆'}${short(h)}${h.g!==g?`（${GN[h.g]}）`:''}</button>`:''};
+const chip=(n,g,cs)=>{const h=hints.get(map.get(n));return h&&(h.g===g||g===+st.ny&&!cs.includes(h.g))?`<button type="button" class="hs${h.d.D>0?' hD':''}" data-h="${h.i}">${h.d.D>0?'★':'☆'}<span>${short(h)}${h.g!==g?`（${GN[h.g]}）`:''}</span></button>`:''};
 function hlist(){const d=rec.log.length,a=[...hints.values()].filter(h=>h.i>=d&&h.i<stop).sort((x,y)=>y.d.D-x.d.D||x.i-y.i);$('hl').hidden=!st.hint;$('hs1').textContent=canHint()?`被らせる候補（${a.length}か所）`:'被らせる候補';
  $('hb').innerHTML=!canHint()?'<p>「手持ちの枚数で最適にする」で枚数を入れているときは出せません。</p>':a.length?a.slice(0,12).map(h=>`<button type="button" class="hs${h.d.D>0?' hD':''}" data-h="${h.i}">${h.d.D>0?'★':'☆'}${ad(h.n)}の前に ${N[h.a]} → ${short(h)}</button>`).join('')+'<p>効果はどれか1つだけ使った場合です。全部は足し合わせられません。</p>':'<p>この先に大きく増える場所はありません。</p>';
  for(const c of document.querySelectorAll('main .hs'))c.hidden=+c.dataset.h<d}
 // スマホの4列: Track AとBをそれぞれ画面幅いっぱいにし、横に送って切り替える
-const phone=matchMedia('(max-width:600px)'),paged=()=>!!st.cat&&phone.matches;
+const phone=matchMedia('(max-width:600px)'),fitted=()=>!!st.cat&&st.fit&&phone.matches,paged=()=>!!st.cat&&!st.fit&&phone.matches;
 phone.addEventListener('change',()=>{if(path.length){table();mark();go(Math.min(rec.log.length,path.length-1))}});
 const slide=(k,quick)=>{if(!paged())return;const w=$('wrap');w.scrollTo({left:k?w.scrollWidth:0,behavior:quick||matchMedia('(prefers-reduced-motion:reduce)').matches?'auto':'smooth'})};
 function table(){const L=st.view==='list',pg=paged(),sx=$('wrap').scrollLeft;$('vt').setAttribute('aria-pressed',!L);$('vl').setAttribute('aria-pressed',L);$('hs').hidden=$('wrap').hidden=L;$('ls').hidden=!L;$('half').disabled=$('cat').disabled=L;
- $('half').textContent=st.half?'段をそろえる':'Bを半段ずらす';$('cat').textContent=GN[st.fes]+(st.cat?'の列を隠す':'の列を表示');$('hint').textContent=st.hint?'被らせ候補を隠す':'被らせ候補を表示';$('fz').disabled=L;$('fz').setAttribute('aria-pressed',st.fz);$('fz').textContent=st.fz?'強制かぶりを隠す':'強制かぶりを表示';
- if(L){$('tb').innerHTML='';$('ls').innerHTML=path.map((q,i)=>`<div class="li r${hue(q.it)}" data-i="${i}"><i>${i+1}</i><span class="ad${isD(q.n)?' dk':''}">${ad(q.n)}</span><b>${GN[q.g]}</b><span>${nm(q.it)}</span>${q.c>2||q.ev!=null?`<small>${q.ev!=null?`直前にイベントガチャで${EN(q.ev)}。`:''}${q.c>2?`${N[q.first]}がかぶって再抽選。次は${ad(q.n+q.c)}`:''}</small>`:''}${hints.has(i)?`<button type="button" class="hs${hints.get(i).d.D>0?' hD':''}" data-h="${i}">${hints.get(i).d.D>0?'★':'☆'}直前に${N[hints.get(i).a]} → ${short(hints.get(i))}</button>`:''}</div>`).join('');return}
+ $('half').textContent=st.half?'段をそろえる':'Bを半段ずらす';$('cat').textContent=GN[st.fes]+(st.cat?'の列を隠す':'の列を表示');$('fit').hidden=!phone.matches||!st.cat;$('fit').disabled=L;$('fit').textContent=st.fit?'片側ずつ大きく表示':'AとBを1画面に収める';$('hint').textContent=st.hint?'被らせ候補を隠す':'被らせ候補を表示';$('fz').disabled=L;$('fz').setAttribute('aria-pressed',st.fz);$('fz').textContent=st.fz?'強制かぶりを隠す':'強制かぶりを表示';
+ if(L){$('tb').innerHTML='';$('ls').innerHTML=path.map((q,i)=>`<div class="li r${hue(q.it)}${mvc(i)}" data-i="${i}"><i>${i+1}</i><span class="ad${isD(q.n)?' dk':''}">${ad(q.n)}</span><b>${GN[q.g]}</b><span>${nm(q.it)}</span>${q.c>2||q.ev!=null?`<small>${q.ev!=null?`直前にイベントガチャで${EN(q.ev)}。`:''}${q.c>2?`${N[q.first]}がかぶって再抽選。次は${ad(q.n+q.c)}${q.c%2?`（Track ${q.n%2?'A':'B'}へ）`:''}`:''}</small>`:''}${hints.has(i)?`<button type="button" class="hs${hints.get(i).d.D>0?' hD':''}" data-h="${i}">${hints.get(i).d.D>0?'★':'☆'}直前に${N[hints.get(i).a]} → ${short(hints.get(i))}</button>`:''}</div>`).join('');return}
  $('ls').innerHTML='';const xc=st.cat?+st.fes:0,NY=+st.ny,cs=xc?[NY,62,63,xc]:[NY,62,63],w=cs.length,G=grid(E());
- $('wrap').className=(pg?'pg ':st.cat?'wide ':'')+(st.half?'half':'');$('hs').className=pg?'pg':st.cat?'wide':'';for(const c of document.querySelectorAll('colgroup'))c.innerHTML=('<col class="no">'+'<col>'.repeat(w)+'<col class="gp">').repeat(2).replace(/<col class="gp">$/,'');
+ $('wrap').className=(pg?'pg ':fitted()?'fit ':st.cat?'wide ':'')+(st.half?'half':'');$('hs').className=pg?'pg':fitted()?'fit':st.cat?'wide':'';for(const c of document.querySelectorAll('colgroup'))c.innerHTML=('<col class="no">'+'<col>'.repeat(w)+'<col class="gp">').repeat(2).replace(/<col class="gp">$/,'');
  const hd=(c,s)=>`<th class="${c} f" rowspan="2">No.</th><th class="${c} l" colspan="${w}">${pg&&s==='B'?'<button type="button" class="tk" data-t="0">‹ Track A</button>':''}<span>Track ${s}</span>${pg&&s==='A'?'<button type="button" class="tk" data-t="1">Track B ›</button>':''}</th>`,sub=c=>cs.map(g=>`<th class="${c}">${GN[g]}</th>`).join('');
  $('th').innerHTML=`<tr>${hd('a','A')}<th class="gp" rowspan="2"></th>${hd('b','B')}</tr><tr>${sub('a')}${sub('b')}</tr>`;
  const sp=st.half?' rowspan="2"':'',cell=(n,g)=>{const i=map.get(n),q=i===undefined?null:path[i];
-  if(q&&(q.g===g||(g===NY&&!cs.includes(q.g))))return`<td${sp} class="r${hue(q.it)}" data-i="${i}"><i>${i+1}</i>${q.g!==g?`<em>【${GN[q.g]}】</em><br class="in">`:''}${body(n,q)}${forced(n,q.g,q)}${chip(n,g,cs)}</td>`;
+  if(q&&(q.g===g||(g===NY&&!cs.includes(q.g))))return`<td${sp} class="r${hue(q.it)}${mvc(i)}" data-i="${i}"><i>${i+1}${q.c%2?'→'+(q.n%2?'A':'B'):''}</i>${q.g!==g?`<em>【${GN[q.g]}】</em><br class="in">`:''}${body(n,q)}${forced(n,q.g,q)}${chip(n,g,cs)}</td>`;
   const ce=g===NY&&!st.cat&&st.fes==='65'&&G[n][65].it===2058;return`<td${sp} class="${ce?'hD':hue(G[n][g].it)}">${body(n,G[n][g],G[n][g].R)}${forced(n,g,G[n][g])}${chip(n,g,cs)}${ce?'<br><span class="yami">(CE⇒闇猫目)</span>':''}</td>`},
-  side=n=>`<th${sp} class="${n%2?'b':'a'} f${isD(n)?' dk" title="猫目ガチャなら闇猫目':''}">${ad(n)}</th>${cs.map(g=>cell(n,g)).join('')}`,gap=r=>`<td class="gp" rowspan="${r}"></td>`,fl=`<td class="fl" colspan="${w+1}"></td>`;
+  side=n=>`<th${sp} class="${n%2?'b':'a'} f${mvc(map.get(n))}${isD(n)?' dk':''}"${map.has(n)?` data-m="${map.get(n)}"`:''}${isD(n)?' title="猫目ガチャなら闇猫目"':''}>${ad(n)}</th>${cs.map(g=>cell(n,g)).join('')}`,gap=r=>`<td class="gp" rowspan="${r}"></td>`,fl=`<td class="fl" colspan="${w+1}"></td>`;
  let h='';if(st.half){h=`<tr id="n0">${side(0)}${gap(E()+1)}${fl}</tr>`;for(let n=1;n<E();n++)h+=`<tr id="n${n}">${side(n)}</tr>`;h+=`<tr>${fl}</tr>`}
  else for(let r=0;r<st.rows;r++)h+=`<tr id="n${2*r}">${side(2*r)}${r?'':gap(st.rows)}${side(2*r+1)}</tr>`;$('tb').innerHTML=h;if(pg)$('wrap').scrollLeft=$('hs').scrollLeft=sx}
 // 最優先ルートを手持ちで引いていき、必要なチケットが無くなる位置を探す
@@ -395,6 +405,7 @@ function halt(d){const m=left();if(st.mode!=='run'||busy)return{at:path.length};
  for(let i=d;i<path.length;i++){const r=RES[path[i].g];if(m[r]===0){const u=path.slice(0,i).findLastIndex(q=>RES[q.g]===r);return{at:i,r,last:u}}if(m[r]!==null)m[r]--}return{at:path.length}}
 function mark(){const d=Math.min(rec.log.length,path.length),H=halt(d);stop=H.at;const S0=stop<path.length;
  for(const c of document.querySelectorAll('main [data-i]')){const i=+c.dataset.i;c.classList.toggle('d',i<d);c.classList.toggle('n',i===d&&i<stop);c.classList.toggle('s',S0&&i===stop);c.classList.toggle('x',i>stop)}
+ for(const c of document.querySelectorAll('#tb th[data-m]')){const i=+c.dataset.m;c.classList.toggle('off',i<d||i>=stop)}
  const t={},h={},k={};path.slice(0,stop).forEach((q,i)=>{const x=kind(q.it);t[x]=(t[x]||0)+1;if(i<d)h[x]=(h[x]||0)+1;else k[q.g]=(k[q.g]||0)+1});
  $('cnt').innerHTML=[['D','闇猫目'],['C','ビタンC'],['T','トレレ'],['B','青玉'],['G','ちびにゃんこ']].map(([x,l])=>`<li><span class="${cls[x]}">${l}</span><b>${h[x]||0}</b> / ${t[x]||0}</li>`).join('')+`<li><span>引いた回数</span><b>${d}</b> / ${stop}</li>`;
  const lf0=left(),pn={sum:'標準',T:'トレレ優先'}[st.pri]+'・'+(st.mode==='run'?'なくなるまで':'手持ちで最適')+(st.fes==='66'?'・またたび開催中':'')+(st.ny==='60'?'・にゃんこ':''),tk=rec.lim?.some(x=>x!==null)?`残り: ${TN.map((x,i)=>x+' '+(lf0[i]??'∞')).join('・')}`:`${st.rows}行・枚数の上限なし`;
@@ -405,7 +416,7 @@ function mark(){const d=Math.min(rec.log.length,path.length),H=halt(d);stop=H.at
  $('sure').hidden=busy||!lim&&!run;$('sure').textContent=['この枚数で見つかった最良のルートです。もっと良いルートが残っている可能性があります。',`闇猫目の数とビタンC＋トレレの合計は、この枚数での最大です。それより下の順位は、わずかに改善できる可能性があります。`,'この枚数での最適ルートです。'][flag];
  if(run)$('sure').textContent=S0?(stop?`最優先ルートは${stop}回目で止まります。`:'最優先ルートは1回も引けません。')+why:lim?'最優先ルートを最後まで引けます。':'設定で枚数を入れると、最優先ルートのどこで止まるかが出ます。';
  const q=d<stop?path[d]:null;$('did').disabled=!q||dirty;$('dt').hidden=!q;$('undo').disabled=!d&&rec.ev[0]==null||busy||dirty;
- $('next').innerHTML=q?`<small>${d+1}回目・${ad(q.n)}${rec.ev[d]!=null?`・直前にイベントガチャで${EN(rec.ev[d])}`:''}</small><b>${GN[q.g]}</b> → ${nm(q.it)}${q.c>2?`<small>${N[q.first]}がかぶって再抽選。次は${ad(q.n+q.c)}</small>`:''}`:busy?'<b>最適ルートを計算中…</b><small>枚数によっては数十秒かかります</small>':S0?`<b>ここで停止</b><small>${TN[H.r]}チケットがありません。${stop+1}回目・${ad(Z.n)}は ${GN[Z.g]} → ${N[Z.it]} です。設定で枚数を増やすと続きを引けます。</small>`:d?'<b>ルートをすべて引き終えました</b>':'<b>この枚数で取れる対象はありません</b>';
+ $('next').innerHTML=q?`<small>${d+1}回目・${ad(q.n)}${rec.ev[d]!=null?`・直前にイベントガチャで${EN(rec.ev[d])}`:''}</small><b>${GN[q.g]}</b> → ${nm(q.it)}${q.c>2?`<small${q.c%2?' class="mvt"':''}>${N[q.first]}がかぶって再抽選。次は${ad(q.n+q.c)}${q.c%2?`（Track ${q.n%2?'A':'B'}へ移る）`:''}</small>`:''}`:busy?'<b>最適ルートを計算中…</b><small>枚数によっては数十秒かかります</small>':S0?`<b>ここで停止</b><small>${TN[H.r]}チケットがありません。${stop+1}回目・${ad(Z.n)}は ${GN[Z.g]} → ${N[Z.it]} です。設定で枚数を増やすと続きを引けます。</small>`:d?'<b>ルートをすべて引き終えました</b>':'<b>この枚数で取れる対象はありません</b>';
  const hn=q&&hints.get(d);hlist();{const c=q&&q.it!==2058&&isD(q.n);$('ce').hidden=!c;if(c)$('ce').textContent=`${ad(q.n)}は、猫目ガチャなら闇猫目が出る位置です。${st.fes==='66'?'猫目の開催まで待つと取れます。':'このルートでは取りません。'}`}$('now').hidden=!hn;if(hn)$('now').innerHTML=`${hn.d.D>0?'★':'☆'}いまイベントガチャで<b>${N[hn.a]}</b>を出すと、次の${GN[hn.g]}が被って ${full(hn)}`;
  $('after').textContent=q?'この後: '+path.slice(d+1,Math.min(d+6,stop)).map(x=>GN[x.g]+' '+N[x.it]).join(' ／ ')+(S0&&stop<=d+5?' ／ ここで停止':''):'';
  const last=lastAt(d),can=[...GS.filter(g=>g<65),+st.fes];
@@ -436,7 +447,7 @@ document.querySelector('main').onclick=e=>{if(pick(e))return;const c=e.target.cl
 $('jump').onclick=()=>go(Math.min(rec.log.length,path.length-1));
 $('yami').onclick=()=>{const i=path.findIndex((q,i)=>i>=rec.log.length&&q.it===2058);if(i<0){const j=path.findIndex((q,i)=>i>=rec.log.length&&isD(q.n));if(j<0)return say('この先のルートに闇猫目が出る位置はありません。');say(`次に闇猫目が出る位置は${ad(path[j].n)}（${j+1}回目）です。取るには、そこで猫目ガチャを引く必要があります。`);return go(j)}say(i>=stop?`次の闇猫目は${i+1}回目（${ad(path[i].n)}）で、止まる位置より先です。`:`次の闇猫目は${i+1}回目（${ad(path[i].n)}）です。`);go(i)};
 const flip=(k,v)=>{const i=Math.min(rec.log.length,path.length-1);st[k]=v;save();table();mark();go(i)};
-$('half').onclick=()=>flip('half',!st.half);$('cat').onclick=()=>flip('cat',!st.cat);$('fs').onclick=e=>{const v=e.target.dataset?.f;if(!v||v===st.fes||lock())return;st.fes=v;const k=rec.log.length;if(k&&rec.base.at(-1)!==k)rec.base.push(k);save();build();load();chk();say(v==='66'?'またたび開催中に切り替えました。続きのルートは猫目なしで計算しています。':'猫目開催中に切り替えました。続きのルートに猫目を入れて計算しています。')};
+$('fit').onclick=()=>flip('fit',!st.fit);$('half').onclick=()=>flip('half',!st.half);$('cat').onclick=()=>flip('cat',!st.cat);$('fs').onclick=e=>{const v=e.target.dataset?.f;if(!v||v===st.fes||lock())return;st.fes=v;const k=rec.log.length;if(k&&rec.base.at(-1)!==k)rec.base.push(k);save();build();load();chk();say(v==='66'?'またたび開催中に切り替えました。続きのルートは猫目なしで計算しています。':'猫目開催中に切り替えました。続きのルートに猫目を入れて計算しています。')};
 $('vt').onclick=()=>flip('view','table');$('vl').onclick=()=>flip('view','list');
 $('th').onclick=e=>{const b=e.target.closest('.tk');if(b)slide(+b.dataset.t)};
 $('up').onclick=()=>{$('set').open=true;$('set').scrollIntoView({block:'start'})};
