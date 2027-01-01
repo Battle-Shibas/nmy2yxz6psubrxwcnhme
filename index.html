@@ -50,7 +50,7 @@ form .go{grid-column:span 6}
 #cnt b{font-size:20px;line-height:1.2;font-variant-numeric:tabular-nums}#cnt span{display:block}
 #tix,#sure{margin:0 0 8px;font-size:13px;line-height:1.45}#tix{color:var(--sub)}
 .tools{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;margin-bottom:10px}.tools button{font-size:14px;padding:4px 6px}.ft{display:flex;flex-wrap:wrap;gap:4px 8px;align-items:center;justify-content:space-between;margin-top:4px}#dt{flex:1 1 130px}#dt[open]{flex-basis:100%}#cut,#jump{min-height:40px;padding:4px 8px;font-size:13px;flex:none}#dt[open]~#jump{margin-left:auto}
-#guide{font-size:14px;margin-bottom:10px}#guide summary{padding:8px 0}#guide dl{margin:4px 0;display:grid;grid-template-columns:auto minmax(0,1fr);gap:6px 10px}#guide dt{font-weight:700}#guide dd{margin:0}
+#man{display:block;padding:9px 0;font-size:14px;font-weight:700;color:var(--blue);text-underline-offset:3px}#guide{font-size:14px;margin-bottom:10px}#guide summary{padding:8px 0}#guide dl{margin:4px 0;display:grid;grid-template-columns:auto minmax(0,1fr);gap:6px 10px}#guide dt{font-weight:700}#guide dd{margin:0}
 #bar{--al:78%;position:fixed;inset:auto 0 0 0;z-index:4;background:color-mix(in srgb,var(--bg) var(--al),transparent);border-top:2px solid var(--ink);padding:8px 14px calc(6px + env(safe-area-inset-bottom,0px))}
 .nx{display:flex;gap:8px 12px;align-items:center}
 #next{font-size:19px;line-height:1.3;margin:0;flex:1}#next small{display:block;font-size:13px;color:var(--sub)}
@@ -106,6 +106,7 @@ main{padding-bottom:24px}}
 <details id="hl"><summary id="hs1"></summary><div id="hb"></div></details>
 <div class="tools"><button id="yami" type="button">次の闇猫目へ</button><button id="fit" type="button" hidden></button><button id="half" type="button"></button><button id="cat" type="button"></button><button id="fz" type="button"></button><button id="hint" type="button"></button><button id="xl" type="button">Excelに出力</button><button id="reset" type="button">全部戻す</button></div>
 <details id="log"><summary>記録のコピーと読み込み</summary><p>引いた記録と設定は、このブラウザの中だけにあります。iPhoneのSafariは、しばらく開かないと消すことがあります。コピーした文字をメモなどに貼っておくと、あとで戻したり、別の端末に移したりできます。</p><div class="bt"><button id="lc" type="button">記録をコピー</button></div><textarea id="lt" aria-label="記録の文字" placeholder="コピーした文字をここに貼り付け" autocomplete="off" autocapitalize="off" spellcheck="false"></textarea><div class="bt"><button id="li" type="button">貼り付けた記録を読み込む</button></div></details>
+<a id="man" href="manual.html" target="_blank" rel="noopener">使い方（図解マニュアル）</a>
 <details id="guide"><summary>表の見方</summary>
 <details><summary>色と枠</summary><dl>
 <dt><span class="key" style="box-shadow:inset 0 0 0 2px var(--edge)">12</span></dt><dd>青枠と番号が付いたマスを引きます。数字は引く順番です。</dd>
