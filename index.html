@@ -75,7 +75,7 @@ main{padding-bottom:24px}}
 <h1>にゃんこガチャ最適ルート表</h1>
 <section id="bar" aria-label="次に引くガチャ">
 <div id="dirty" role="status" hidden><span>入力した内容がまだ反映されていません。</span><button id="apply" type="button" class="go">更新</button><button id="revert" type="button">取り消す</button></div>
-<div id="toast" hidden><span id="msg" role="status"></span><button id="back" type="button">元に戻す</button></div>
+<div id="toast" hidden><span id="msg" role="status"></span><button id="back" type="button">元に戻す</button><button id="tox" type="button" aria-label="お知らせを閉じる">×</button></div>
 <div id="stb"><span>変更すると、ここに「更新」が出ます。</span><button id="stc" type="button">設定を閉じる</button></div>
 <div class="nx"><p id="next" aria-live="polite"></p><div class="bt"><button id="undo" type="button">戻す</button><button id="did" type="button" class="go">引いた</button></div></div>
 <p id="ce" hidden></p>
@@ -85,9 +85,11 @@ main{padding-bottom:24px}}
 </section>
 <details id="set"><summary id="sum"></summary>
 <form id="f" novalidate>
+<p id="smp" hidden>いまのSEEDは見本です。自分のSEEDを入れて「更新」を押してください。</p>
 <label class="h">SEED<input id="seed" inputmode="numeric" autocomplete="off"></label>
 <label class="h">行数（10〜900）<input id="rows" type="number" min="10" max="900"></label>
 <button id="sko" type="button">SEEDがわからないとき</button>
+<details id="past" hidden><summary>前に使ったSEED</summary><p>選ぶと、引いた記録ごとその表に戻ります。</p><div id="pl"></div></details>
 <label class="w">A1の直前に出たもの<select id="prev"></select></label>
 <button class="pv" type="button">1回分手前のSEEDへ</button>
 <label>にゃんこ<input id="k0" inputmode="numeric" placeholder="上限なし" autocomplete="off" aria-label="にゃんこチケット"></label>
@@ -104,26 +106,31 @@ main{padding-bottom:24px}}
 <details id="hl"><summary id="hs1"></summary><div id="hb"></div></details>
 <div class="tools"><button id="yami" type="button">次の闇猫目へ</button><button id="fit" type="button" hidden></button><button id="half" type="button"></button><button id="cat" type="button"></button><button id="fz" type="button"></button><button id="hint" type="button"></button><button id="xl" type="button">Excelに出力</button><button id="reset" type="button">全部戻す</button></div>
 <details id="log"><summary>記録のコピーと読み込み</summary><p>引いた記録と設定は、このブラウザの中だけにあります。iPhoneのSafariは、しばらく開かないと消すことがあります。コピーした文字をメモなどに貼っておくと、あとで戻したり、別の端末に移したりできます。</p><div class="bt"><button id="lc" type="button">記録をコピー</button></div><textarea id="lt" aria-label="記録の文字" placeholder="コピーした文字をここに貼り付け" autocomplete="off" autocapitalize="off" spellcheck="false"></textarea><div class="bt"><button id="li" type="button">貼り付けた記録を読み込む</button></div></details>
-<details id="guide"><summary>表の見方</summary><dl>
+<details id="guide"><summary>表の見方</summary>
+<details><summary>色と枠</summary><dl>
 <dt><span class="key" style="box-shadow:inset 0 0 0 2px var(--edge)">12</span></dt><dd>青枠と番号が付いたマスを引きます。数字は引く順番です。</dd>
 <dt><span class="key" style="box-shadow:inset 0 0 0 2px var(--mv)"><b style="background:var(--mv);color:var(--mvt);padding:0 5px;border-radius:3px">19→B</b></span></dt><dd>濃いオレンジは、引くと反対のトラックへ移るマスです。移った先のマスも、枠と行番号の枠をオレンジにしています。</dd>
 <dt><span class="key" style="background:var(--now)">濃い黄</span></dt><dd>黒枠と合わせて、次に引くマスを示します。引いたマスは灰色になります。</dd>
-<dt><span class="key" style="background:var(--hd)">紫</span><br><span class="key" style="background:var(--hc)">ピンク</span><br><span class="key" style="background:var(--ht)">橙</span></dt><dd>闇猫目、ビタンC、トレレが出るマスです。青枠がなければ、ルートでは引きません。</dd>
-<dt><span class="key blue" style="background:var(--hb)">淡い青</span><br><span class="key green" style="background:var(--hg)">淡い緑</span></dt><dd>にゃんこガチャの青玉アイテムと、福引の「ちび〜」が出るマスです。</dd>
+<dt><span class="key" style="background:var(--stop);color:var(--stopt)">黒</span> <span class="key" style="outline:2px dashed var(--edge);outline-offset:-2px">点線</span></dt><dd>黒はチケットが足りずに止まるマス、点線はその先のルートです。</dd>
+<dt><span class="key" style="background:var(--hd)">紫</span> <span class="key" style="background:var(--hc)">ピンク</span> <span class="key" style="background:var(--ht)">橙</span></dt><dd>闇猫目、ビタンC、トレレが出るマスです。青枠がなければ、ルートでは引きません。</dd>
+<dt><span class="key blue" style="background:var(--hb)">淡い青</span> <span class="key green" style="background:var(--hg)">淡い緑</span></dt><dd>にゃんこガチャの青玉アイテムと、福引の「ちび〜」が出るマスです。</dd>
 <dt><span class="key bold" style="background:var(--hy)">淡い黄</span></dt><dd>ビタンA、ビタンBが出るマスです。ルートの優先対象ではありません。</dd>
+<dt><span class="key" style="background:light-dark(#7a1fa2,#d09af5);color:light-dark(#fff,#1d0f29)">A124</span></dt><dd>番号が濃い紫の行は、猫目ガチャなら闇猫目が出る位置です。またたび開催中も表示します。</dd>
+<dt>(CE⇒闇猫目)</dt><dd>そのマスで猫目ガチャを引くと、闇猫目が出ます。</dd>
+</dl></details>
+<details><summary>被りとイベントガチャ</summary><dl>
 <dt><s class="o">ビタンA</s><br>B7) 10万XP</dt><dd>前回もビタンAだったときは被りになり、線を引いたビタンAは出ません。代わりに太字の10万XPが出て、次はB7から引きます。別のガチャから来たときなど、被らなければビタンAが出ます。青枠のマスは、実際の順番で引いた結果です。</dd>
+<dt>A14から来ると A17) …</dt><dd>A14で再抽選になって移ってきたときだけ、この結果に変わります。1つ上のマスからまっすぐ進んだときは、上の段のものが出ます。</dd>
 <dt>被ると B2) …</dt><dd>「強制かぶりを表示」で出ます。イベントガチャなどで直前に同じものを出しておくと、この結果に変わります。</dd>
 <dt>★ ☆</dt><dd>そのマスを引く前に、イベントガチャで決まったものを出してわざと被らせると、取れる数が増える場所です。★は闇猫目、☆はビタンCかトレレが増えます。押すと、何を出せばよいかが出ます。①②は2回セットです。①で反対のトラックへ移り、②の場所でもう一度被らせて戻ります。</dd>
-<dt>A14から来ると A17) …</dt><dd>A14で再抽選になって移ってきたときだけ、この結果に変わります。1つ上のマスからまっすぐ進んだときは、上の段のものが出ます。</dd>
-<dt>(CE⇒闇猫目)</dt><dd>そのマスで猫目ガチャを引くと、闇猫目が出ます。</dd>
-<dt>マスを押す</dt><dd>青枠のマスを押すと、そこまで引いたことになります。間違えたら「元に戻す」を押してください。青枠のないマスを押すと、中身を大きな文字で出します。記録は変わりません。</dd>
-<dt>表と違うものが出た</dt><dd>「別のガチャを引いた」の中にあります。続けて3〜5回分の結果を入れると、表のどこにいるかがわかります。</dd>
-<dt><span class="key" style="background:light-dark(#7a1fa2,#d09af5);color:light-dark(#fff,#1d0f29)">A124</span></dt><dd>番号が濃い紫の行は、猫目ガチャなら闇猫目が出る位置です。またたび開催中も表示します。</dd>
-<dt><span class="key" style="background:var(--stop);color:var(--stopt)">黒</span><br><span class="key" style="outline:2px dashed var(--edge);outline-offset:-2px">点線</span></dt><dd>黒はチケットが足りずに止まるマス、点線はその先のルートです。</dd>
-<dt>SEEDがわからない</dt><dd>設定の「SEEDがわからないとき」を押し、出たものを古い順に10〜16回分入れると、いまのSEEDがわかります。</dd>
-<dt>猫目／またたび</dt><dd>表の上のボタンで、いま開催中の方を選びます。またたびのときは、ルートに猫目を入れません。</dd>
-<dt>次を1行目にする</dt><dd>引いたところまでを反映し、次に引くマスをA1にして表を作り直します。</dd>
 </dl></details>
+<details><summary>操作</summary><dl>
+<dt>マスを押す</dt><dd>青枠のマスを押すと、そこまで引いたことになります。間違えたら「元に戻す」を押してください。青枠のないマスを押すと、中身を大きな文字で出します。記録は変わりません。</dd>
+<dt>猫目／またたび</dt><dd>表の上のボタンで、いま開催中の方を選びます。またたびのときは、ルートに猫目を入れません。</dd>
+<dt>表と違うものが出た</dt><dd>「別のガチャを引いた」の中のボタンです。続けて3〜5回分の結果を入れると、表のどこにいるかがわかります。</dd>
+<dt>SEEDがわからない</dt><dd>設定の「SEEDがわからないとき」を押し、出たものを古い順に10〜16回分入れると、いまのSEEDがわかります。</dd>
+<dt>次を1行目にする</dt><dd>引いたところまでを反映し、次に引くマスをA1にして表を作り直します。</dd>
+</dl></details></details>
 </aside>
 <style>
 #top{position:sticky;top:0;z-index:2;background:var(--bg)}
@@ -194,6 +201,13 @@ button{touch-action:manipulation}
 button.hs{position:relative}main button.hs::after{content:"";position:absolute;inset:-9px -5px -5px}
 #stb{display:none;gap:10px;align-items:center;font-size:14px;line-height:1.4}#stb span{flex:1}
 #log{font-size:14px;margin-bottom:10px}#log summary{padding:8px 0;font-weight:700}#log p{margin:0 0 8px;font-size:13px;line-height:1.5;color:var(--sub)}#log textarea{width:100%;height:72px;padding:6px 8px;border:2px solid var(--fb);border-radius:6px;background:var(--field);color:var(--ink);font:13px/1.4 monospace;font-size:16px;overflow-wrap:anywhere;margin:8px 0}#log .bt{display:flex;gap:8px}#log .bt button{flex:1;font-size:14px;padding:4px 6px}
+td[data-c]{cursor:pointer}[aria-invalid=true]{border:3px solid var(--red);outline-color:var(--red)}
+#toast{column-gap:6px;padding-right:4px}#toast button:not(#tox){padding-inline:9px}#tox{width:36px;padding:0!important;border:0;background:none;font-size:20px;line-height:1;flex:none}
+#more{min-height:38px;margin-top:4px;padding:3px 12px;font-size:14px}
+#smp{grid-column:span 6;margin:0;padding:8px 10px;border-radius:6px;background:var(--warn);color:var(--ink);font-size:14px}
+#past{grid-column:span 6;font-size:13px}#past summary{padding:6px 0;font-weight:700}#past button{display:flex;align-items:center;justify-content:space-between;gap:8px;width:100%;margin-bottom:6px;font-size:14px;--f:light-dark(#dcebf8,#1b3a52);--e:light-dark(#0b5a94,#74bdf0);--t:light-dark(#0a4a7a,#b5dcf8)}#past small{font-weight:400}#past p{margin:0 0 6px}
+#wait{position:fixed;z-index:6;left:50%;top:42%;transform:translateX(-50%);padding:12px 18px;border:2px solid var(--ink);border-radius:8px;background:var(--bg);font-weight:700;white-space:nowrap}
+#guide details{border-top:1px solid var(--line)}#guide details summary{padding:10px 0;font-weight:700}#guide dl{display:block;margin:0 0 10px}#guide dt{margin-top:10px}#guide dt .key{margin-bottom:2px}#guide dd{margin:2px 0 0}
 /* マスの説明: 押した場所のそばに出す吹き出し */
 #pop{position:absolute;z-index:3;width:min(330px,calc(100vw - 16px));padding:10px 46px 10px 12px;border:2px solid var(--ink);border-radius:8px;background:var(--bg);box-shadow:0 4px 16px #0005;font-size:14px;line-height:1.5}#pop[hidden]{display:none}
 #pop p{margin:0}#pop b{display:block;font-size:16px;line-height:1.35;margin-bottom:2px}#pop button{position:absolute;top:0;right:0;width:44px;min-height:44px;padding:0;border:0;background:none;font-size:20px;line-height:1}
@@ -241,6 +255,7 @@ form #sko{grid-column:span 6;justify-self:start;min-height:36px;margin:-6px 0 -4
 @media(min-width:700px) and (max-height:500px){.skh{padding:2px 12px}.skh button,.skf button{min-height:36px;padding-block:2px}.skf{padding-block:4px}#skb button{min-height:38px;font-size:13px}#skt button{min-height:36px;font-size:12.5px;white-space:nowrap}#skm{padding-top:5px}#skl{height:104px}}
 @media(min-width:1000px){#sk{height:min(820px,94vh);margin:auto;border-radius:10px}}
 </style>
+<div id="wait" role="status" hidden>表示を切り替えています…</div>
 <div id="pop" role="status" hidden><p id="popt"></p><button type="button" id="popx" aria-label="説明を閉じる">×</button></div>
 <dialog id="sk" aria-labelledby="skh1">
 <div class="skh"><h2 id="skh1">SEEDを調べる</h2><button id="skz" type="button">全部消す</button><button id="skq" type="button">閉じる</button></div>
@@ -466,7 +481,7 @@ let st={seed:123,rows:500,prev:'',cat:true,half:true,mode:'run',pri:'sum',fes:'6
 if(st.pri!=='T')st.pri='sum';
 const id=()=>st.seed+'|'+st.prev,E=()=>st.rows*2;
 const getRec=()=>{const r=mem.logs[id()]??={log:[],base:[0]};r.ev??={};return r};
-const save=()=>{mem.st=st;try{localStorage.setItem(KEY,JSON.stringify(mem))}catch{}};
+const save=()=>{mem.st=st;if(rec&&mem.logs[id()]===rec)rec.t=Date.now();try{localStorage.setItem(KEY,JSON.stringify(mem))}catch{}};
 const cls={D:'yami',C:'hit',T:'hit',B:'blue',G:'green'};
 // 強制かぶり: もし直前と被ったら、何が出て次はどこか
 const forced=(n,g,r)=>{if(!st.fz||r.c>2||kind(r.it)==='G')return'';const f=draw(n,g,r.it);return f.c>2?`<small class="fz">被ると ${ad(n+f.c)}) ${nm(f.it)}</small>`:''};
@@ -559,6 +574,7 @@ const peek=(n,g)=>{const r=grid(E())[n][g];return[`${ad(n)} ${GN[g]} → ${N[r.S
 let stop=0;
 function halt(d){const m=left();if(st.mode!=='run'||busy)return{at:path.length};
  for(let i=d;i<path.length;i++){const r=RES[path[i].g];if(m[r]===0){const u=path.slice(0,i).findLastIndex(q=>RES[q.g]===r);return{at:i,r,last:u}}if(m[r]!==null)m[r]--}return{at:path.length}}
+const more=r=>`<button type="button" id="more" data-k="${Math.max(0,r)}">枚数を増やす</button>`;
 function mark(){const d=Math.min(rec.log.length,path.length),H=halt(d);stop=H.at;const S0=stop<path.length;
  for(const c of document.querySelectorAll('main [data-i]')){const i=+c.dataset.i;c.classList.toggle('d',i<d);c.classList.toggle('n',i===d&&i<stop);c.classList.toggle('s',S0&&i===stop);c.classList.toggle('x',i>stop)}
  for(const c of document.querySelectorAll('#tb th[data-m]')){const i=+c.dataset.m;c.classList.toggle('off',i<d||i>=stop)}
@@ -571,13 +587,13 @@ function mark(){const d=Math.min(rec.log.length,path.length),H=halt(d);stop=H.at
  const run=st.mode==='run',Z=S0?path[stop]:null,why=S0?`${TN[H.r]}チケットが${H.last<0?'0枚で':`${H.last+1}回目で0枚になり`}、${stop+1}回目（${ad(Z.n)}の${GN[Z.g]}）で必要になります。`:'';
  $('sure').hidden=busy||!lim&&!run;$('sure').textContent=['この枚数で見つかった最良のルートです。もっと良いルートが残っている可能性があります。',`闇猫目の数とビタンC＋トレレの合計は、この枚数での最大です。それより下の順位は、わずかに改善できる可能性があります。`,'この枚数での最適ルートです。'][flag];
  if(run)$('sure').textContent=S0?(stop?`最優先ルートは${stop}回目で止まります。`:'最優先ルートは1回も引けません。')+why:lim?'最優先ルートを最後まで引けます。':'設定で枚数を入れると、最優先ルートのどこで止まるかが出ます。';
- const q=d<stop?path[d]:null;$('did').disabled=!q||dirty;$('dt').hidden=!q;$('undo').disabled=!d&&rec.ev[0]==null||busy||dirty;
- $('next').innerHTML=q?`<small>${d+1}回目・${ad(q.n)}${rec.ev[d]!=null?`・直前にイベントガチャで${EN(rec.ev[d])}`:''}</small><b>${GN[q.g]}</b> → ${nm(q.it)}${q.c>2?`<small${q.c%2?' class="mvt"':''}>${N[q.first]}がかぶって再抽選。次は${ad(q.n+q.c)}${q.c%2?`（Track ${q.n%2?'A':'B'}へ移る）`:''}</small>`:''}`:busy?'<b>最適ルートを計算中…</b><small>枚数によっては数十秒かかります</small>':S0?`<b>ここで停止</b><small>${TN[H.r]}チケットがありません。${stop+1}回目・${ad(Z.n)}は ${GN[Z.g]} → ${N[Z.it]} です。設定で枚数を増やすと続きを引けます。</small>`:d?'<b>ルートをすべて引き終えました</b>':'<b>この枚数で取れる対象はありません</b>';
+ const q=d<stop?path[d]:null;const q0=q||(S0&&d===stop?path[d]:null);$('did').disabled=!q||dirty;$('dt').hidden=!q0;$('undo').disabled=!d&&rec.ev[0]==null||busy||dirty;
+ $('next').innerHTML=q?`<small>${d+1}回目・${ad(q.n)}${rec.ev[d]!=null?`・直前にイベントガチャで${EN(rec.ev[d])}`:''}</small><b>${GN[q.g]}</b> → ${nm(q.it)}${q.c>2?`<small${q.c%2?' class="mvt"':''}>${N[q.first]}がかぶって再抽選。次は${ad(q.n+q.c)}${q.c%2?`（Track ${q.n%2?'A':'B'}へ移る）`:''}</small>`:''}`:busy?'<b>最適ルートを計算中…</b><small>枚数によっては数十秒かかります</small>':S0?`<b>ここで停止</b><small>${TN[H.r]}チケットがありません。${stop+1}回目・${ad(Z.n)}は ${GN[Z.g]} → ${N[Z.it]} です。枚数を増やすか、別のガチャを引くと続けられます。</small>${more(H.r)}`:d?'<b>ルートをすべて引き終えました</b>'+(lim?more(0):''):'<b>この枚数で取れる対象はありません</b>'+more(0);
  const hn=q&&hints.get(d);hlist();{const c=q&&q.it!==2058&&isD(q.n);$('ce').hidden=!c;if(c)$('ce').textContent=`${ad(q.n)}は、猫目ガチャなら闇猫目が出る位置です。${st.fes==='66'?'猫目の開催まで待つと取れます。':'このルートでは取りません。'}`}$('now').hidden=!hn;if(hn)$('now').innerHTML=`<span>${hn.d.D>0?'★':'☆'}いまイベントガチャで<b>${N[hn.a]}</b>を出すと、次の${GN[hn.g]}が被って${hn.h2?`${ad(hn.n+hn.r.c)}へ。${ad(hn.h2.n)}の前にもう一度<b>${N[hn.h2.a]}</b>を出すと、合わせて`:''} ${full(hn)}</span><button type="button" id="evd">${N[hn.a]}を出した</button>`;
  $('after').textContent=q?'この後: '+path.slice(d+1,Math.min(d+6,stop)).map(x=>GN[x.g]+' '+N[x.it]).join(' ／ ')+(S0&&stop<=d+5?' ／ ここで停止':''):'';
  const last=lastAt(d),can=[...GS.filter(g=>g<65),+st.fes];
- if(q){const hit={};for(const g of can)(hit[draw(q.n,g,null).it]??=[]).push(GN[g]);const keepv=$('ei').value;$('ei').innerHTML=EI.map(i=>`<option value="${i}">${i<0?'そのほか（被らない）':N[i]+(i===2078?'（福引Gと同じ）':'')}${hit[i]?` → 次の${hit[i].join('・')}が被る`:''}</option>`).join('');$('ei').value=hints.get(d)?String(hints.get(d).a):keepv||String(EI[0])}
- $('alt').innerHTML=q?can.filter(g=>g!==q.g).map(g=>`<button type="button" id="alt${g}" data-g="${g}">${GN[g]}を引いて${N[draw(q.n,g,last).it]}が出た</button>`).join('')+'<button type="button" id="dif">表と違うものが出た</button>':'';}
+ if(q0){const hit={};for(const g of can)(hit[draw(q0.n,g,null).it]??=[]).push(GN[g]);const keepv=$('ei').value;$('ei').innerHTML=EI.map(i=>`<option value="${i}">${i<0?'そのほか（被らない）':N[i]+(i===2078?'（福引Gと同じ）':'')}${hit[i]?` → 次の${hit[i].join('・')}が被る`:''}</option>`).join('');$('ei').value=hints.get(d)?String(hints.get(d).a):keepv||String(EI[0])}
+ $('alt').innerHTML=q0?can.filter(g=>g!==q0.g&&lf[RES[g]]!==0).map(g=>`<button type="button" id="alt${g}" data-g="${g}">${GN[g]}を引いて${N[draw(q0.n,g,last).it]}が出た</button>`).join('')+'<button type="button" id="dif">表と違うものが出た</button>':'';}
 const el=i=>st.view==='list'?$('ls').children[i]:$('n'+(st.half?path[i].n:path[i].n-path[i].n%2));
 const go=(i,b='center')=>{if(path[i]){document.documentElement.style.setProperty('--bb',$('bar').offsetHeight+'px');el(i).scrollIntoView({block:b,inline:'nearest'});if(st.view!=='list')slide(path[i].n%2)}};
 const seen=()=>go(rec.log.length,'nearest');
@@ -589,7 +605,12 @@ const popPut=()=>{if(!popA)return;if(!popA.isConnected)return popShut();const P=
 const pop=(el,head,text)=>{if(!el)return;popA=el;$('popt').innerHTML=`<b>${head}</b>${text}`;$('pop').hidden=false;popPut();setTimeout(popPut,450)};
 document.addEventListener('click',e=>{if(popA&&!$('pop').contains(e.target))popShut()},true);$('popx').onclick=popShut;
 document.addEventListener('keydown',e=>{if(e.key==='Escape')popShut()});addEventListener('resize',popPut);
-const say=(t,s=null)=>{snap=s;$('msg').textContent=t;$('toast').hidden=!t;$('back').hidden=!s};
+let sayT=0;const say=(t,s=null)=>{clearTimeout(sayT);if(t&&!s)sayT=setTimeout(()=>say(''),8000);snap=s;$('msg').textContent=t;$('toast').hidden=!t;$('back').hidden=!s};
+$('tox').onclick=()=>say('');
+// 次に引くマスを見せる。まだ引いていなければ表の先頭
+const home=()=>{const i=Math.min(rec.log.length,path.length-1);if(i>0)go(i);else if(!matchMedia('(min-width:1000px)').matches)$('top').scrollIntoView()};
+// 表の作り直しが遅い端末では、待ち時間の表示を出してから始める
+let slow=0,wait=false;const heavy=fn=>{if(wait)return;const run=()=>{const t=performance.now();fn();document.body.offsetHeight;slow=performance.now()-t};if(slow<250)return run();wait=true;$('wait').hidden=false;requestAnimationFrame(()=>setTimeout(()=>{try{run()}finally{wait=false;$('wait').hidden=true}}))};
 const keep=()=>({id:id(),rec:JSON.stringify(rec)});
 const lock=()=>busy||dirty,evAt=()=>rec.ev[rec.log.length]!=null;
 // イベントガチャで出るレアは福引と同じもの（XPは福引Gや猫目とも共通）
@@ -598,12 +619,17 @@ function setTo(k){const old=rec.base.length;if(k>rec.log.length)rec.log=path.sli
  while(rec.base.length>1&&rec.base.at(-1)>k)rec.base.pop();save();fill();rec.base.length!==old?build():mark()}
 let tap={t:-1e9,n:0,s:null};$('did').onclick=()=>{if(lock())return;const t=performance.now();if(t-tap.t>=500)tap={n:0,s:keep()};tap.t=t;tap.n++;setTo(rec.log.length+1);tap.n>1?say(`続けて押したので、${tap.n}回分進めました。`,tap.s):say('');seen()};
 $('undo').onclick=()=>{tap.t=-1e9;if(lock()||!rec.log.length&&!evAt())return;if(evAt()){delete rec.ev[rec.log.length];if(rec.base.length>1&&rec.base.at(-1)===rec.log.length)rec.base.pop();save();build(seen);return say('イベントガチャの記録を取り消しました。')}say('');setTo(rec.log.length-1);seen()};
+const past=()=>{const a=Object.entries(mem.logs).filter(([k,r])=>k!==id()&&r.log?.length).sort((x,y)=>(y[1].t||0)-(x[1].t||0)).slice(0,10);$('past').hidden=!a.length;
+ $('pl').innerHTML=a.map(([k,r])=>`<button type="button" data-p="${k}"><span>SEED ${k.split('|')[0]}</span><small>${r.log.length}回分${r.t?`・${new Date(r.t).toLocaleString('ja-JP',{month:'numeric',day:'numeric',hour:'numeric',minute:'2-digit'})}`:''}</small></button>`).join('')};
+$('set').addEventListener('toggle',()=>{if($('set').open)past()});
+$('pl').onclick=e=>{const b=e.target.closest('[data-p]');if(!b||busy)return;const[s,p]=b.dataset.p.split('|'),sn={...keep(),st:JSON.stringify(st)};st={...st,seed:+s,prev:p};rec=getRec();save();load();chk();$('set').open=false;$('bar').classList.remove('cfg');$('smp').hidden=true;build(home);say(`SEED ${s}の表に戻しました（${rec.log.length}回分の記録）。`,sn)};
 $('back').onclick=()=>{if(!snap||dirty)return;const s=snap;if(s.mem){mem=JSON.parse(s.mem);st=mem.st;save();build(seen);load();chk();return say('元に戻しました。')}if(s.st)st={...st,...JSON.parse(s.st)};mem.logs[s.id]=JSON.parse(s.rec);save();say('元に戻しました。');if(s.id===id()){build(seen);load();chk()}};
 $('alt').onclick=e=>{if(e.target.id==='dif'){if(!lock()){$('dt').open=false;astray()}return}const g=+e.target.dataset?.g;if(!g||lock())return;const s=keep();rec.log.push(g);rec.base.push(rec.log.length);{const u=used(rec.log);rec.lim=rec.lim?.map((x,i)=>x===null?null:Math.max(x,u[i]))}save();fill();$('dt').open=false;const k=rec.log.length;build(seen);say(`${k}回目に${GN[g]}を引いた続きから、ルートを計算し直しました。`,s)};
 $('er').onclick=()=>{if(lock())return;const s=keep(),k=rec.log.length,i=+$('ei').value;const h=hints.get(k),pr=h?.h2&&h.a===i?h:null;if(!evAt())rec.base.push(k);rec.ev[k]=i;if(pr)rec.via={k,g:pr.g};else delete rec.via;save();$('dt').open=false;build(seen);say(`イベントガチャで${EN(i)}が出たものとして、続きのルートを計算し直しました。${pr?`${ad(pr.h2.n)}を引く前に、もう一度${N[pr.h2.a]}を出してください。`:''}`,s)};
+$('next').onclick=e=>{if(e.target.id!=='more')return;$('set').open=true;const k=$('k'+e.target.dataset.k);k.scrollIntoView({block:'center'});k.focus({preventScroll:true});k.select()};
 $('now').onclick=e=>{if(e.target.id!=='evd')return $('now').classList.toggle('op');const h=hints.get(rec.log.length);if(!h||lock())return;$('ei').value=String(h.a);$('er').click()};
 $('fz').onclick=()=>flip('fz',!st.fz);
-$('hint').onclick=()=>{st.hint=!st.hint;save();hints=new Map();table();mark();findHints()};
+$('hint').onclick=()=>heavy(()=>{st.hint=!st.hint;save();hints=new Map();table();mark();findHints()});
 const pick=e=>{const b=e.target.closest('.hs');if(!b)return false;const h=hints.get(+b.dataset.h);if(h){let a=b;
  // 一覧から押したときは、そのマスまで動かしてから吹き出しを付ける
  if(b.closest('#hb')){go(h.i);a=[...document.querySelectorAll(`main .hs[data-h="${h.i}"]`)].find(x=>!x.textContent.includes('②'))||el(h.i)}
@@ -613,8 +639,8 @@ document.querySelector('main').onclick=e=>{if(pick(e))return;const c=e.target.cl
  k-o===1||o-k===1?say(''):say(k>o?`${o+1}〜${k}回目の${k-o}回分を、まとめて引いたことにしました。`:`${k+1}〜${o}回目の${o-k}回分を戻しました。`,s)};
 $('jump').onclick=()=>go(Math.min(rec.log.length,path.length-1));
 $('yami').onclick=()=>{const i=path.findIndex((q,i)=>i>=rec.log.length&&q.it===2058);if(i<0){const j=path.findIndex((q,i)=>i>=rec.log.length&&isD(q.n));if(j<0)return say('この先のルートに闇猫目が出る位置はありません。');say(`次に闇猫目が出る位置は${ad(path[j].n)}（${j+1}回目）です。取るには、そこで猫目ガチャを引く必要があります。`);return go(j)}say(i>=stop?`次の闇猫目は${i+1}回目（${ad(path[i].n)}）で、止まる位置より先です。`:`次の闇猫目は${i+1}回目（${ad(path[i].n)}）です。`);go(i)};
-const flip=(k,v)=>{const i=Math.min(rec.log.length,path.length-1);st[k]=v;save();table();mark();go(i)};
-$('fit').onclick=()=>flip('fit',!st.fit);$('half').onclick=()=>flip('half',!st.half);$('cat').onclick=()=>flip('cat',!st.cat);$('fs').onclick=e=>{const v=e.target.dataset?.f;if(!v||v===st.fes||lock())return;st.fes=v;const k=rec.log.length;if(k&&rec.base.at(-1)!==k)rec.base.push(k);save();build();load();chk();say(v==='66'?'またたび開催中に切り替えました。続きのルートは猫目なしで計算しています。':'猫目開催中に切り替えました。続きのルートに猫目を入れて計算しています。')};
+const flip=(k,v)=>heavy(()=>{const i=Math.min(rec.log.length,path.length-1);st[k]=v;save();table();mark();go(i)});
+$('fit').onclick=()=>flip('fit',!st.fit);$('half').onclick=()=>flip('half',!st.half);$('cat').onclick=()=>flip('cat',!st.cat);$('fs').onclick=e=>{const v=e.target.dataset?.f;if(!v||v===st.fes||lock())return;heavy(()=>{st.fes=v;const k=rec.log.length;if(k&&rec.base.at(-1)!==k)rec.base.push(k);save();build();load();chk();say(v==='66'?'またたび開催中に切り替えました。続きのルートは猫目なしで計算しています。':'猫目開催中に切り替えました。続きのルートに猫目を入れて計算しています。')})};
 $('vt').onclick=()=>flip('view','table');$('vl').onclick=()=>flip('view','list');
 $('th').onclick=e=>{const b=e.target.closest('.tk');if(b)slide(+b.dataset.t)};
 $('up').onclick=()=>{$('set').open=true;$('set').scrollIntoView({block:'start'})};
@@ -669,18 +695,19 @@ $('sq').oninput=()=>{$('seed').value=$('sq').value;chk()};$('sq').onkeydown=e=>{
 $('f').oninput=$('f').onchange=chk;$('apply').onclick=()=>$('f').requestSubmit();
 const load=()=>{$('seed').value=st.seed;$('rows').value=st.rows;$('prev').value=st.prev;$('mode').value=st.mode;$('pri').value=st.pri;$('fes').value=st.fes;$('ny').value=st.ny;fill()};
 for(const b of document.querySelectorAll('.pv'))b.onclick=()=>{if(lock())return;const o=st.seed;$('seed').value=back1(back1(o));$('prev').value='';$('f').requestSubmit();$('msg').textContent=`1回分手前のSEEDで表示しています。前のA1（SEED ${o}）は、いまのA2です。引いた記録はSEEDごとに別です。`};
-$('revert').onclick=()=>{load();chk();say('')};
-$('f').onsubmit=e=>{e.preventDefault();const s=$('seed').value.trim(),r=+$('rows').value,tk=[0,1,2].map(i=>$('k'+i).value.trim());
- if(!/^\d{1,10}$/.test(s)||+s<1||+s>4294967295)return say('SEEDは1〜4294967295の数字で入れてください。');
- if(!Number.isInteger(r)||r<10||r>900)return say('行数は10〜900で入れてください。');
- if(tk.some(x=>!/^\d{0,5}$/.test(x)))return say('チケットの枚数は0以上の整数で入れてください。上限がなければ空欄にします。');
+$('revert').onclick=()=>{for(const x of document.querySelectorAll('[aria-invalid]'))x.removeAttribute('aria-invalid');load();chk();say('')};
+$('f').onsubmit=e=>{e.preventDefault();const no=(i,m)=>{const x=i==='seed'&&!$('set').open&&$('sq').offsetParent?$('sq'):$(i);if(x!==$('sq'))$('set').open=true;x.setAttribute('aria-invalid','true');x.focus();say(m)};const s=$('seed').value.trim(),r=+$('rows').value,tk=[0,1,2].map(i=>$('k'+i).value.trim());
+ if(!/^\d{1,10}$/.test(s)||+s<1||+s>4294967295)return no('seed','SEEDは1〜4294967295の数字で入れてください。');
+ if(!Number.isInteger(r)||r<10||r>900)return no('rows','行数は10〜900で入れてください。');
+ {const k=tk.findIndex(x=>!/^\d{0,5}$/.test(x));if(k>=0)return no('k'+k,'チケットの枚数は0以上の整数で入れてください。上限がなければ空欄にします。')}
  const was=st.seed,sn={...keep(),st:JSON.stringify(st)};
  st={...st,seed:+s,rows:r,prev:$('prev').value};rec=getRec();
  const old=st.mode+st.pri+st.fes+st.ny;st.mode=$('mode').value;st.pri=$('pri').value;st.fes=$('fes').value;st.ny=$('ny').value;const now=st.mode+st.pri+st.fes+st.ny;
  const u=used(rec.log),nl=tk.every(x=>x==='')?null:tk.map((x,i)=>x===''?null:+x+u[i]);const ch=JSON.stringify(nl)!==JSON.stringify(rec.lim??null);if(ch||old!==now){rec.lim=nl;if((st.mode==='opt'||old!==now)&&rec.log.length&&rec.base.at(-1)!==rec.log.length)rec.base.push(rec.log.length)}
- save();load();chk();was===st.seed?say(''):say(`SEEDを${was}から${st.seed}に変えました。引いた記録はSEEDごとに別です。`,sn);build();$('set').open=false;if(!matchMedia('(min-width:1000px)').matches)$('top').scrollIntoView()};
+ save();load();chk();was===st.seed?say(''):say(`SEED ${st.seed}に変えました。引いた記録はSEEDごとに別です。`,sn);$('set').open=false;$('bar').classList.remove('cfg');$('smp').hidden=true;if(!rec.log.length)home();build(()=>{if(rec.log.length)home()})};
+for(const i of['seed','sq','rows','k0','k1','k2'])$(i).addEventListener('input',()=>{for(const x of document.querySelectorAll('[aria-invalid]'))x.removeAttribute('aria-invalid')});
 function start(d){if(d?.st){st={...st,...d.st};if(st.pri!=='T')st.pri='sum';mem.logs[id()]=d.rec;first=false}
- $('set').open=d?.open??first;build();load();d?.f?.forEach((x,i)=>{$(FS[i]).value=x});if(!$('pri').value)$('pri').value='sum';if(!$('fes').value)$('fes').value=st.fes;if(!$('ny').value)$('ny').value=st.ny;chk();if(rec.log.length)go(Math.min(rec.log.length,path.length-1))}
+ $('set').open=d?.open??first;$('smp').hidden=!first;{const t=performance.now();build();document.body.offsetHeight;slow=performance.now()-t}load();d?.f?.forEach((x,i)=>{$(FS[i]).value=x});if(!$('pri').value)$('pri').value='sum';if(!$('fes').value)$('fes').value=st.fes;if(!$('ny').value)$('ny').value=st.ny;chk();if(rec.log.length)go(Math.min(rec.log.length,path.length-1))}
 // ---- SEED調査 ----
 let astray;
 {const ORD={60:[0,1,2,3,4,5,6,7,8,1000,1001,1002,1003,1004,1005,1006,1007,1008],64:[0,1,2,3,4,5,6,7,8,643,1000,1001,1002,1003,1004,1005,1006,1007,1008],62:[209,210,211,245,246,247,311,312,313,2000,2003,2002,2004,2005,2001,2011,2012],63:[2057,2056,2055,2078,2019,2017],65:[2058,2053,2052,2051,2050,2010,2011,2012,2014],66:[2000,2003,2002,2004,2005,2001,2060,2061,2062,2063,2064,2065,2066,2067,2068,2069,2070,2010,2011,2012,2013,2016,2018,2015]};
@@ -754,13 +781,13 @@ const pack=()=>{const logs={};for(const k in mem.logs){const{plan,...r}=mem.logs
 const unpack=x=>{x=x.replace(/\s/g,'');if(!x.startsWith('NR1:'))return null;try{const d=JSON.parse(atob(x.slice(4))),s=d.st,int=(v,a,b)=>Number.isInteger(v)&&v>=a&&v<=b,o={...st},logs={};
  if(!int(s.seed,1,4294967295)||!int(s.rows,10,900)||!/^\d{0,4}$/.test(s.prev))return null;o.seed=s.seed;o.rows=s.rows;o.prev=s.prev;for(const[k,v]of[['mode',['run','opt']],['pri',['sum','T']],['fes',['65','66']],['ny',['64','60']]])if(v.includes(s[k]))o[k]=s[k];
  for(const k in d.logs){const r=d.logs[k];if(!/^\d{1,10}\|\d{0,4}$/.test(k)||!Array.isArray(r.log)||r.log.length>1800||!r.log.every(g=>ALL.includes(g))||!Array.isArray(r.base)||r.base[0]!==0||!r.base.every(b=>int(b,0,r.log.length)))return null;
-  const q={log:r.log,base:r.base,ev:{},lim:Array.isArray(r.lim)&&r.lim.length===3&&r.lim.every(v=>v===null||int(v,0,999999))?r.lim:null};for(const i in r.ev||{})if(/^\d+$/.test(i)&&(r.ev[i]===-1||EI.includes(r.ev[i])||N[r.ev[i]]))q.ev[i]=r.ev[i];if(r.via&&int(r.via.k,0,1800)&&ALL.includes(r.via.g))q.via={k:r.via.k,g:r.via.g};logs[k]=q}
+  const q={log:r.log,base:r.base,ev:{},lim:Array.isArray(r.lim)&&r.lim.length===3&&r.lim.every(v=>v===null||int(v,0,999999))?r.lim:null};for(const i in r.ev||{})if(/^\d+$/.test(i)&&(r.ev[i]===-1||EI.includes(r.ev[i])||N[r.ev[i]]))q.ev[i]=r.ev[i];if(int(r.t,0,1e14))q.t=r.t;if(r.via&&int(r.via.k,0,1800)&&ALL.includes(r.via.g))q.via={k:r.via.k,g:r.via.g};logs[k]=q}
  return{st:o,logs}}catch{return null}};
 $('lc').onclick=async()=>{const t=$('lt');t.value=pack();try{await navigator.clipboard.writeText(t.value);say('記録をコピーしました。メモなどに貼り付けて保存してください。')}catch{t.focus();t.select();let ok=false;try{ok=document.execCommand('copy')}catch{}say(ok?'記録をコピーしました。メモなどに貼り付けて保存してください。':'自動でコピーできませんでした。選択された文字を手でコピーしてください。')}};
 $('li').onclick=()=>{if(lock())return;const d=unpack($('lt').value);if(!d)return say('記録として読み取れません。「NR1:」から最後まで、全部貼り付けてください。');const s={mem:JSON.stringify({...mem,st})};st=d.st;Object.assign(mem.logs,d.logs);save();$('lt').value='';build(()=>go(Math.min(rec.log.length,path.length-1)));load();chk();say(`記録を読み込みました（SEED ${st.seed}、${rec.log.length}回分）。`,s)};
 // スマホで設定が見えている間だけ、下のカードを小さくする
 new IntersectionObserver(e=>{$('bar').classList.toggle('cfg',e.at(-1).isIntersecting&&$('set').open)},{threshold:0,rootMargin:'0px 0px -120px 0px'}).observe($('f'));
-$('stc').onclick=()=>{$('set').open=false;$('bar').classList.remove('cfg');$('top').scrollIntoView()};
+$('stc').onclick=()=>{$('set').open=false;$('bar').classList.remove('cfg');home()};
 const hot=window.claude?.hot;hot?.snapshot?.(()=>({st,rec,open:$('set').open,f:FS.map(i=>$(i).value)}));
 hot?.ready?hot.ready(start):start(hot?.data??{});
 }</script>
