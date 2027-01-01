@@ -91,7 +91,7 @@ main{padding-bottom:24px}}
 <label>にゃんこ<input id="k0" inputmode="numeric" placeholder="上限なし" autocomplete="off" aria-label="にゃんこチケット"></label>
 <label>福引<input id="k1" inputmode="numeric" placeholder="上限なし" autocomplete="off" aria-label="福引チケット"></label>
 <label>福引G<input id="k2" inputmode="numeric" placeholder="上限なし" autocomplete="off" aria-label="福引Gチケット"></label>
-<p>チケットは今の手持ち枚数です。「引いた」を押すと1枚ずつ減ります。にゃんこは、にゃんこガチャと猫目（またたび）に使います。獲得数が同じルートが複数あれば、にゃんこより福引を多く使う方を選びます。</p>
+<p>チケットは今の手持ち枚数です。「引いた」を押すと1枚ずつ減ります。にゃんこは、にゃんこガチャと猫目（またたび）に使います。取れる数が同じルートが複数あれば、福引、にゃんこ、福引Gの順に優先して使い、福引Gはなるべく残します。</p>
 <label class="w">にゃんこガチャ<select id="ny"><option value="64">にゃんこ+</option><option value="60">にゃんこ</option></select></label>
 <input type="hidden" id="fes">
 <label class="w">優先順位<select id="pri" aria-describedby="pd"><option value="sum">標準（同数ならビタンC）</option><option value="T">トレレ優先（同数ならトレレ）</option></select><small id="pd"></small></label>
@@ -111,7 +111,7 @@ main{padding-bottom:24px}}
 <dt><s class="o">ビタンA</s><br>B7) 10万XP</dt><dd>前回もビタンAだったときは被りになり、線を引いたビタンAは出ません。代わりに太字の10万XPが出て、次はB7から引きます。別のガチャから来たときなど、被らなければビタンAが出ます。青枠のマスは、実際の順番で引いた結果です。</dd>
 <dt>被ると B2) …</dt><dd>「強制かぶりを表示」で出ます。イベントガチャなどで直前に同じものを出しておくと、この結果に変わります。</dd>
 <dt>★ ☆</dt><dd>そのマスを引く前に、イベントガチャで決まったものを出してわざと被らせると、取れる数が増える場所です。★は闇猫目、☆はビタンCかトレレが増えます。押すと、何を出せばよいかが出ます。</dd>
-<dt>RB7)</dt><dd>再抽選で着いたマスで、さらに同じものが出たときの結果です。</dd>
+<dt>A14から来ると A17) …</dt><dd>A14で再抽選になって移ってきたときだけ、この結果に変わります。1つ上のマスからまっすぐ進んだときは、上の段のものが出ます。</dd>
 <dt>(CE⇒闇猫目)</dt><dd>そのマスで猫目ガチャを引くと、闇猫目が出ます。</dd>
 <dt>マスを押す</dt><dd>そこまで引いたことになります。間違えたら「元に戻す」を押してください。</dd>
 <dt><span class="key" style="background:light-dark(#7a1fa2,#d09af5);color:light-dark(#fff,#1d0f29)">A124</span></dt><dd>番号が濃い紫の行は、猫目ガチャなら闇猫目が出る位置です。またたび開催中も表示します。</dd>
@@ -261,11 +261,11 @@ const back1=x=>{x=(x^x<<15^x<<30)>>>0;x=(x^x>>>17)>>>0;return(x^x<<13^x<<26)>>>0
 const ad=n=>'AB'[n%2]+(n/2+1|0);
 const kind=i=>i===2058?'D':i===2057?'C':i===2001?'T':i>=1000&&i<=1008?'B':i>=209&&i<=313?'G':'';
 // 優先順位: 闇猫目 > ビタンC+トレレの合計 > ビタンC（設定でトレレ） > 青玉 > ちびにゃんこ
-// 獲得数が同じなら: にゃんこチケットが少ない > 福引チケットが多い > 切り替えが少ない
+// 獲得数が同じなら: 福引Gチケットが少ない > にゃんこチケットが少ない > 福引チケットが多い > 切り替えが少ない
 const W={D:1e12,C:1e9+1e6,T:1e9,B:1e3,G:1,'':0};
 // sum: 合計が同じならビタンC / T: 合計が同じならトレレ
 const prio=p=>{W.C=1e9+(p==='T'?0:1e6);W.T=1e9+(p==='T'?1e6:0)};
-const RES={60:0,64:0,65:0,66:0,62:1,63:2},COST={60:1e6,64:1e6,65:1e6,62:-1e3,63:0};
+const RES={60:0,64:0,65:0,66:0,62:1,63:2},COST={60:1e6,64:1e6,65:1e6,62:-1e3,63:1e10};
 function solve(n0,last0,g0,E){const dp=Array.from({length:E+40},()=>new Map());dp[n0].set('s',{v:0,w:0,it:last0,g:g0});
  for(let n=n0;n<E;n++){for(const s of dp[n].values())for(const g of GS){const r=draw(n,g,s.it),v=s.v+W[kind(r.it)],w=s.w+COST[g]+(s.g!==null&&s.g!==g?1:0),m=dp[n+r.c],k=r.it+'_'+g,o=m.get(k);
   if(!o||v>o.v||(v===o.v&&w<o.w))m.set(k,{v,w,it:r.it,g,n,c:r.c,first:r.first,p:s})}if(n>n0)dp[n]=null}
@@ -281,8 +281,8 @@ function hintsOf(path,E,d,last0){const B=Array.from({length:E+40},()=>new Map())
  for(let i=d;i<path.length;i++){const q=path[i],l=q.ev??(i?path[i-1].it:last0);let b=null;
   for(const g of [62,63,65]){if(!GS.includes(g))continue;const a=draw(q.n,g,null).it;if(!EV.includes(a)||a===l)continue;const r=draw(q.n,g,a);if(r.c<3)continue;const gain=W[kind(r.it)]+val(q.n+r.c,r.it)-rest[i];if(gain>5e8&&(!b||gain>b.gain))b={i,n:q.n,g,a,r,gain}}
   if(b)out.push(b)}return out}
-// 表の表示（同じ列の1つ上とのかぶりを仮定）
-function grid(E){const out=[],links={},above=[{},{}];for(let n=0;n<E;n++){const o={};for(const g of ALL){const a=draw(n,g,null).it,L=links[n]?.[g],R=a===L,av=R||a===above[n%2][g]?a:null,r=draw(n,g,av);if(r.c>2)(links[n+r.c]??={})[g]=r.it;above[n%2][g]=a;o[g]={...r,R:R&&r.c>2}}out.push(o)}return out}
+// 表の表示（同じ列の1つ上とのかぶりを仮定）。S=まっすぐ来れば被らず、再抽選で移ってきたときだけ被るマス、from=その移動元
+function grid(E){const out=[],links={},above=[{},{}];for(let n=0;n<E;n++){const o={};for(const g of ALL){const a=draw(n,g,null).it,L=links[n]?.[g],R=a===L?.it,up=a===above[n%2][g],av=R||up?a:null,r=draw(n,g,av);if(r.c>2)(links[n+r.c]??={})[g]={it:r.it,n};above[n%2][g]=a;o[g]={...r,R:R&&r.c>2,S:R&&!up&&r.c>2,from:L?.n}}out.push(o)}return out}
 // 手持ち枚数つきの最適ルート。R=[にゃんこ,福引,福引G]（null=上限なし）
 // 1) 枚数に値段をつけた緩和問題で「この先これ以上は取れない」上限を出す
 // 2) 上限が現在の最良に届かない候補を捨てながら全候補を調べる。捨て残しなく終われば最適と確定
@@ -294,8 +294,8 @@ function limited(n0,last0,E,R,cap=3e6,tick=()=>{}){
   const s=Math.floor((r.v-d*1e12)/1e9);if(!r.proven&&r.ub<d*1e12+(s+1)*1e9-1){const q=fixed(n0,last0,E,R,d,cap,tick,s,r.v);work+=q.work;b=q.path?q:{...r,proven:q.none};
    if(!b.proven){const z=fixed(n0,last0,E,R,d,cap,tick,-1,b.v);work+=z.work;if(z.path)b={...z,ub:Math.min(z.ub,b.ub)};else if(z.none)b.proven=true}}break}if(!r.none)proven=false}
  b??={path:[],v:0,ub:0,proven:true};
- // 獲得数を変えずに、にゃんこ（次に福引G）の枚数をどこまで減らせるか
- if(b.v>0){const lim=R.slice();for(const r of[0,2]){const cnt=()=>b.path.filter(q=>RES[q.g]===r).length,test=k=>{const L=lim.slice();L[r]=k;const q=fixed(n0,last0,E,L,d,cap/8,tick,-1,b.v-1);work+=q.work;if(q.path&&q.v>=b.v){b={...b,path:q.path};return true}return false};
+ // 獲得数を変えずに、福引G（次ににゃんこ）の枚数をどこまで減らせるか
+ if(b.v>0){const lim=R.slice();for(const r of[2,0]){const cnt=()=>b.path.filter(q=>RES[q.g]===r).length,test=k=>{const L=lim.slice();L[r]=k;const q=fixed(n0,last0,E,L,d,cap/8,tick,-1,b.v-1);work+=q.work;if(q.path&&q.v>=b.v){b={...b,path:q.path};return true}return false};
    let hi=cnt(),lo=-1;if(hi>0&&test(hi-1)){hi=cnt();while(hi-lo>1){const m=(hi+lo)>>1;if(test(m))hi=cnt();else lo=m}}lim[r]=hi}}
  const path=b.path;let end=0;path.forEach((q,i)=>{if(kind(q.it))end=i+1});path.length=end;
  return{path,v:b.v,ub:b.ub,proven:proven&&b.proven,work}}
@@ -436,10 +436,12 @@ const forced=(n,g,r)=>{if(!st.fz||r.c>2)return'';const f=draw(n,g,r.it);return f
 const mvc=i=>i===undefined?'':path[i].c%2?' mv':i&&path[i-1].c%2?' mi':'';
 // 猫目ガチャなら闇猫目が出る位置（またたび開催中でも番号を強調する）
 const isD=n=>draw(n,65,null).it===2058;
+// Sのマスは本来の排出を普通に出し、移ってきた場合の結果は下に小さく添える
+const main=r=>r.S?{it:r.first,c:2,first:r.first}:r,side2=(n,r)=>r.S?`<small class="fz">${ad(r.from)}から来ると ${ad(n+r.c)}) ${nm(r.it)}</small>`:'';
 const vab=i=>+i===2055||+i===2056;
 const hue=i=>vab(i)?' hY':/[DTCBG]/.test(kind(i))?' h'+kind(i):'';
 const nm=i=>{const c=cls[kind(i)]||(i===2055||i===2056?'bold':'');return c?`<span class="${c}">${N[i]}</span>`:N[i]};
-const body=(n,r,R)=>r.c>2?`<s class="o">${nm(r.first)}</s><br>${R?'R':''}${ad(n+r.c)}) <span class="w">${nm(r.it)}</span>`:nm(r.it);
+const body=(n,r)=>r.c>2?`<s class="o">${nm(r.first)}</s><br>${ad(n+r.c)}) <span class="w">${nm(r.it)}</span>`:nm(r.it);
 $('prev').innerHTML='<option value="">わからない・かぶりなし</option>'+Object.keys(N).filter(i=>ALL.some(g=>P[g][1][g===64?0:1].includes(+i))).map(i=>`<option value="${i}">${N[i]}${i==='2078'?'（福引G）':''}</option>`).join('');
 const TN=['にゃんこ','福引','福引G'],used=gs=>{const u=[0,0,0];for(const g of gs)u[RES[g]]++;return u};
 const left=()=>{const u=used(rec.log);return rec.lim?rec.lim.map((x,i)=>x===null?null:Math.max(0,x-u[i])):[null,null,null]};
@@ -469,7 +471,7 @@ function build(after){ // 引いた記録の続きに最適ルートをつなぐ
   show()};
  if(n>=E())return join([],2);
  if(st.mode==='run'||!rec.lim||rec.lim.every(x=>x===null))return join(solve(n,last,g,E()),2);
- const u=used(rec.log.slice(0,b)),L=rec.lim.map((x,i)=>x===null?null:Math.max(0,x-u[i])),key=JSON.stringify([st.rows,L,rec.log.slice(0,b),st.pri,'v3',last,st.fes,st.ny]);
+ const u=used(rec.log.slice(0,b)),L=rec.lim.map((x,i)=>x===null?null:Math.max(0,x-u[i])),key=JSON.stringify([st.rows,L,rec.log.slice(0,b),st.pri,'v4',last,st.fes,st.ny]);
  if(rec.plan?.k===key){const tail=[];let m=n,z=last;for(const x of rec.plan.g){const r=draw(m,x,z);tail.push({n:m,g:x,...r});m+=r.c;z=r.it}return join(tail,rec.plan.f)}
  busy=true;path=head;show();const r0=rec;
  ask(n,last,L,r=>{busy=false;const f=r.proven?2:r.ub<(Math.floor(r.v/1e9)+1)*1e9-1?1:0;r0.plan={k:key,g:r.path.map(q=>q.g),f};save();join(r.path,f)})}
@@ -500,7 +502,7 @@ function table(){const L=st.view==='list',pg=paged(),sx=$('wrap').scrollLeft;$('
  $('th').innerHTML=`<tr>${hd('a','A')}<th class="gp" rowspan="2"></th>${hd('b','B')}</tr><tr>${sub('a')}${sub('b')}</tr>`;
  const sp=st.half?' rowspan="2"':'',cell=(n,g)=>{const i=map.get(n),q=i===undefined?null:path[i];
   if(q&&(q.g===g||(g===NY&&!cs.includes(q.g))))return`<td${sp} class="r${hue(q.it)}${mvc(i)}" data-i="${i}"><i>${i+1}${q.c%2?'→'+(q.n%2?'A':'B'):''}</i>${q.g!==g?`<em>【${GN[q.g]}】</em><br class="in">`:''}${body(n,q)}${forced(n,q.g,q)}${chip(n,g,cs)}</td>`;
-  const ce=g===NY&&!st.cat&&st.fes==='65'&&G[n][65].it===2058;return`<td${sp} class="${ce?'hD':hue(G[n][g].it)}">${body(n,G[n][g],G[n][g].R)}${forced(n,g,G[n][g])}${chip(n,g,cs)}${ce?'<br><span class="yami">(CE⇒闇猫目)</span>':''}</td>`},
+  const ce=g===NY&&!st.cat&&st.fes==='65'&&main(G[n][65]).it===2058;return`<td${sp} class="${ce?'hD':hue(main(G[n][g]).it)}">${body(n,main(G[n][g]))}${side2(n,G[n][g])}${forced(n,g,G[n][g])}${chip(n,g,cs)}${ce?'<br><span class="yami">(CE⇒闇猫目)</span>':''}</td>`},
   side=n=>`<th${sp} class="${n%2?'b':'a'} f${mvc(map.get(n))}${isD(n)?' dk':''}"${map.has(n)?` data-m="${map.get(n)}"`:''}${isD(n)?' title="猫目ガチャなら闇猫目"':''}>${ad(n)}</th>${cs.map(g=>cell(n,g)).join('')}`,gap=r=>`<td class="gp" rowspan="${r}"></td>`,fl=`<td class="fl" colspan="${w+1}"></td>`;
  let h='';if(st.half){h=`<tr id="n0">${side(0)}${gap(E()+1)}${fl}</tr>`;for(let n=1;n<E();n++)h+=`<tr id="n${n}">${side(n)}</tr>`;h+=`<tr>${fl}</tr>`}
  else for(let r=0;r<st.rows;r++)h+=`<tr id="n${2*r}">${side(2*r)}${r?'':gap(st.rows)}${side(2*r+1)}</tr>`;$('tb').innerHTML=h;if(pg)$('wrap').scrollLeft=$('hs').scrollLeft=sx}
@@ -576,10 +578,10 @@ function toExcel(){const g1='thin C9CDD1',box={L:g1,R:g1,T:g1,B:g1},C={D:'7A1FA2
  const span=(y1,x1,y2,x2,c)=>{for(let y=y1;y<=y2;y++)for(let x=x1;x<=x2;x++)put(y,x,y===y1&&x===x1?c:{s:c.s});if(y1!==y2||x1!==x2)mg.push(`${cn(x1)}${y1+1}:${cn(x2)}${y2+1}`)};
  span(1,0,2,0,hd('No.',{fill:'DCEFFF'}));span(1,1,1,w,hd('Track A',{fill:'DCEFFF'}));span(1,bx,2,bx,hd('No.',{fill:'FDE0E9'}));span(1,bx+1,1,bx+w,hd('Track B',{fill:'FDE0E9'}));
  for(const t of[0,1])cs.forEach((g,j)=>put(2,(t?bx:0)+1+j,hd(GN[g],{fill:t?'FDE0E9':'DCEFFF'})));
- const ln=[],cell=(n,g,j)=>{const i=map.get(n),q=i===undefined?null:path[i],on=q&&(q.g===g||g===NY&&!cs.includes(q.g)),fc=(h,r)=>{if(!st.fz||r.c>2)return;const f=draw(n,h,r.it);if(f.c>2){L++;v.push([`\n被ると ${ad(n+f.c)}) ${N[f.it]}`,'80868C',0])}};let v=[],s={...box,al:'center',wrap:1,sz:9},L=1;const add=(r,R)=>{if(r.c>2){L++;v.push([N[r.first],'80868C',0,1],[`\n${R?'R':''}${ad(n+r.c)}) `],[N[r.it],C[kind(r.it)],1])}else v.push(run(r.it))};
+ const ln=[],cell=(n,g,j)=>{const i=map.get(n),q=i===undefined?null:path[i],on=q&&(q.g===g||g===NY&&!cs.includes(q.g)),fc=(h,r)=>{if(!st.fz||r.c>2)return;const f=draw(n,h,r.it);if(f.c>2){L++;v.push([`\n被ると ${ad(n+f.c)}) ${N[f.it]}`,'80868C',0])}};let v=[],s={...box,al:'center',wrap:1,sz:9},L=1;const add=r=>{if(r.c>2){L++;v.push([N[r.first],'80868C',0,1],[`\n${ad(n+r.c)}) `],[N[r.it],C[kind(r.it)],1])}else v.push(run(r.it))};
   if(on){const b=i<d?'medium 8A9096':i>=stop?'mediumDashed 0B6FB0':'medium 0B6FB0',k=kind(q.it);v.push([`${i===stop?'ここで停止 ':''}${i+1}\n`,'0B6FB0',1]);L++;if(q.g!==g){v.push([`【${GN[q.g]}】\n`,'2B2B2B',1]);L++}add(q);fc(q.g,q);
    s={...s,L:b,R:b,T:b,B:b,fill:i<d?'D5D8DB':i===d&&i<stop?'FFE45C':vab(q.it)?'FFFBE0':FL[k]}}
-  else{const r=G[n][g],k=kind(r.it),ce=g===NY&&!st.cat&&st.fes==='65'&&G[n][65].it===2058;add(r,r.R);fc(g,r);if(ce){v.push(['\n(CE⇒闇猫目)',C.D,1]);L++}s.fill=ce?FL.D:vab(r.it)?'FFFBE0':FL[k]}
+  else{const z=G[n][g],r=main(z),k=kind(r.it),ce=g===NY&&!st.cat&&st.fes==='65'&&main(G[n][65]).it===2058;add(r);if(z.S){L++;v.push([`\n${ad(z.from)}から来ると ${ad(n+z.c)}) ${N[z.it]}`,'80868C',0])}else fc(g,r);if(ce){v.push(['\n(CE⇒闇猫目)',C.D,1]);L++}s.fill=ce?FL.D:vab(r.it)?'FFFBE0':FL[k]}
   ln[n]=Math.max(ln[n]||0,L);return{v,s}};
  const top=3;for(let n=0;n<E();n++){const y=half?top+n:top+(n>>1),y2=half?y+1:y,x=(n%2?bx:0)+1;cs.forEach((g,j)=>span(y,x+j,y2,x+j,cell(n,g,j)));span(y,x-1,y2,x-1,hd(ad(n),isD(n)?{fill:'7A1FA2',color:'FFFFFF'}:{fill:n%2?'FDE0E9':'DCEFFF'}))}
  for(let y=top;y<rows.length;y++){const a=half?[y-top,y-top-1]:[2*(y-top),2*(y-top)+1];rows[y].h=Math.max(...a.map(n=>(ln[n]||1)*13+5))/(half?2:1)}
